@@ -1,0 +1,4662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRRK综合管理系统</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* 页面缩放效果 */
+        body.zoom-90 {
+            zoom: 0.9;
+            transform: scale(0.9);
+            transform-origin: top left;
+            width: 111.11%; /* 补偿缩放 */
+        }
+        
+        body.zoom-80 {
+            zoom: 0.8;
+            transform: scale(0.8);
+            transform-origin: top left;
+            width: 125%; /* 补偿缩放 */
+        }
+        
+        body.zoom-110 {
+            zoom: 1.1;
+            transform: scale(1.1);
+            transform-origin: top left;
+            width: 90.91%; /* 补偿缩放 */
+        }
+        
+        body.zoom-120 {
+            zoom: 1.2;
+            transform: scale(1.2);
+            transform-origin: top left;
+            width: 83.33%; /* 补偿缩放 */
+        }
+        
+        /* 选项卡容器 - 直接作为页面主体 */
+        .tab-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        /* 简洁的选项卡标题 */
+        .tabs-header {
+            background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%);
+            padding: 15px 20px;
+            color: white;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .tabs-header h2 {
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+        
+        .settings-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+        
+        .settings-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: #f8fafc;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #64748b;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .tab:hover {
+            background-color: #eef2f7;
+            color: #475569;
+        }
+        
+        .tab.active {
+            color: #1d4ed8;
+            border-bottom-color: #1d4ed8;
+            background-color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 0;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* 价格查询系统样式 */
+        #price-system {
+            padding: 20px;
+        }
+        
+        #price-system .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        #price-system h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 22px;
+        }
+        
+        #price-system .search-box {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        
+        #price-system #search-input {
+            flex: 1;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        #price-system .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        #price-system button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        #price-system button:hover {
+            background-color: #45a049;
+        }
+        
+        #price-system button.secondary {
+            background-color: #2196F3;
+        }
+        
+        #price-system button.danger {
+            background-color: #f44336;
+        }
+        
+        #price-system .results-info {
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        #price-system .results-container {
+            margin-top: 20px;
+        }
+        
+        #price-system .result-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 10px;
+            background-color: #fff;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        #price-system .result-item:hover {
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+        
+        #price-system .result-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #1a73e8;
+            font-size: 16px;
+        }
+        
+        #price-system .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        #price-system .detail-item {
+            font-size: 14px;
+        }
+        
+        #price-system .detail-label {
+            font-weight: bold;
+            color: #555;
+            margin-right: 5px;
+        }
+        
+        #price-system .no-results {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 16px;
+        }
+        
+        #price-system .price-highlight {
+            color: #e53935;
+            font-weight: bold;
+        }
+        
+        #price-system .quantity-input {
+            width: 50px;
+            padding: 3px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            margin-left: 5px;
+        }
+        
+        #price-system .total-amount {
+            font-weight: bold;
+            color: #e53935;
+            margin-left: 5px;
+        }
+        
+        /* 设置模态框样式 */
+        #settingsModal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .settings-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eef2f7;
+        }
+        
+        .settings-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .settings-title i {
+            color: #3b82f6;
+        }
+        
+        .display-columns-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .display-columns-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .column-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background-color: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+        
+        .column-checkbox:hover {
+            background-color: #f1f5f9;
+        }
+        
+        .column-checkbox input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+        
+        .column-checkbox label {
+            cursor: pointer;
+            font-size: 14px;
+            color: #4a5568;
+            user-select: none;
+        }
+        
+        .zoom-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .zoom-btn {
+            padding: 8px 16px;
+            border: 2px solid #e2e8f0;
+            background-color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #4a5568;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .zoom-btn:hover {
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+        
+        .zoom-btn.active {
+            background-color: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+        }
+        
+        .zoom-btn i {
+            margin-right: 5px;
+        }
+        
+        .current-zoom-display {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f0f9ff;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 14px;
+            color: #0369a1;
+        }
+        
+        .settings-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        .settings-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .settings-buttons .save-btn {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .settings-buttons .save-btn:hover {
+            background-color: #059669;
+        }
+        
+        .settings-buttons .cancel-btn {
+            background-color: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .settings-buttons .cancel-btn:hover {
+            background-color: #cbd5e1;
+        }
+        
+        .settings-buttons .reset-btn {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+        
+        .settings-buttons .reset-btn:hover {
+            background-color: #e2e8f0;
+        }
+        
+        /* 订单提取工具样式 */
+        #order-extractor {
+            padding: 20px;
+        }
+        
+        #order-extractor .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            min-height: 550px;
+        }
+        
+        @media (max-width: 900px) {
+            #order-extractor .content {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+        }
+        
+        #order-extractor .section {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        #order-extractor h2 {
+            font-size: 18px;
+            color: #1e40af;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e0e7ff;
+        }
+        
+        #order-extractor textarea {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #dbeafe;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            transition: all 0.3s;
+            min-height: 350px;
+        }
+        
+        #order-extractor textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        #order-extractor .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        #order-extractor button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        #order-extractor .process-btn {
+            background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            flex: 1;
+        }
+        
+        #order-extractor .process-btn:hover {
+            background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+        
+        #order-extractor .secondary-btn {
+            background: #eff6ff;
+            color: #3b82f6;
+            border: 1px solid #bfdbfe;
+        }
+        
+        #order-extractor .secondary-btn:hover {
+            background: #dbeafe;
+        }
+        
+        #order-extractor .result-controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        #order-extractor .copy-btn {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            color: white;
+            flex: 1;
+        }
+        
+        #order-extractor .copy-btn:hover {
+            background: linear-gradient(90deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        #order-extractor .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        #order-extractor .stat-item {
+            text-align: center;
+        }
+        
+        #order-extractor .stat-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1d4ed8;
+        }
+        
+        #order-extractor .stat-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 3px;
+        }
+        
+        #order-extractor .example-btn {
+            background: #dbeafe;
+            color: #1d4ed8;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 12px;
+        }
+        
+        #order-extractor .example-btn:hover {
+            background: #bfdbfe;
+        }
+        
+        /* 价格转换器样式 */
+        #price-converter {
+            padding: 20px;
+        }
+        
+        #price-converter h2 {
+            font-size: 18px;
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+        
+        #price-converter .upload-area {
+            border: 2px dashed #3498db;
+            border-radius: 6px;
+            padding: 25px 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            background-color: #f8fafc;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        #price-converter .upload-area.dragover {
+            background-color: #e1f0ff;
+            border-color: #1abc9c;
+        }
+        
+        #price-converter .upload-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        #price-converter .upload-hint {
+            color: #7f8c8d;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+        
+        #price-converter .file-input {
+            margin: 0 auto 8px;
+            display: block;
+        }
+        
+        #price-converter .button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin: 4px;
+        }
+        
+        #price-converter .button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(41, 128, 185, 0.3);
+        }
+        
+        #price-converter .button-success {
+            background-color: #2ecc71;
+        }
+        
+        #price-converter .button-success:hover {
+            background-color: #27ae60;
+            box-shadow: 0 4px 8px rgba(46, 204, 113, 0.3);
+        }
+        
+        #price-converter .result-area {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        #price-converter .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        #price-converter .result-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        #price-converter .result-count {
+            background-color: #3498db;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        
+        #price-converter .result-container {
+            border: 1px solid #e0e6ed;
+            border-radius: 4px;
+            padding: 12px;
+            background-color: #f8fafc;
+            max-height: 350px;
+            overflow-y: auto;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.3;
+            font-size: 12px;
+        }
+        
+        /* 模态框和通知通用样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal h2 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            font-family: monospace;
+            resize: vertical;
+        }
+        
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1001;
+            display: none;
+            font-size: 14px;
+            max-width: 400px;
+        }
+        
+        .notification.error {
+            background-color: #f44336;
+        }
+        
+        .notification.warning {
+            background-color: #ff9800;
+        }
+        
+        .notification.info {
+            background-color: #2196F3;
+        }
+        
+        /* 返回顶部按钮 */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .back-to-top:hover {
+            background-color: #45a049;
+            transform: translateY(-3px) scale(1.1);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 30px;
+            border-top: 1px solid #e0e6ed;
+        }
+        
+        /* 云端存储样式 */
+        .cloud-storage-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e6ed;
+            flex-wrap: wrap;
+        }
+        
+        .cloud-storage-tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+        
+        .cloud-storage-tab:hover {
+            color: #475569;
+        }
+        
+        .cloud-storage-tab.active {
+            color: #1d4ed8;
+            border-bottom-color: #1d4ed8;
+        }
+        
+        .cloud-storage-content {
+            display: none;
+        }
+        
+        .cloud-storage-content.active {
+            display: block;
+        }
+        
+        .cloud-service {
+            padding: 20px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+        
+        .service-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .service-icon {
+            font-size: 28px;
+            color: #3b82f6;
+        }
+        
+        .service-title {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+        
+        .service-description {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .service-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #4a5568;
+        }
+        
+        .feature-icon {
+            color: #10b981;
+        }
+        
+        .service-config {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .config-group {
+            margin-bottom: 20px;
+        }
+        
+        .config-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        
+        .config-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .config-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .config-hint {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        
+        .config-hint a {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+        
+        .config-hint a:hover {
+            text-decoration: underline;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .action-btn.primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .action-btn.primary:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        
+        .action-btn.secondary {
+            background-color: #e2e8f0;
+            color: #4a5568;
+            border: 1px solid #cbd5e1;
+        }
+        
+        .action-btn.secondary:hover {
+            background-color: #cbd5e1;
+        }
+        
+        .action-btn.success {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .action-btn.success:hover {
+            background-color: #059669;
+        }
+        
+        .status-indicator {
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .status-success {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        
+        .status-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        
+        .status-info {
+            background-color: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+        
+        .url-preview {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #f1f5f9;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            display: none;
+        }
+        
+        .url-preview-title {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .url-preview-content {
+            font-family: monospace;
+            font-size: 13px;
+            color: #2d3748;
+            word-break: break-all;
+        }
+        
+        .github-guide, .gitee-guide {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #eff6ff;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .guide-title {
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 15px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .guide-steps {
+            list-style-type: decimal;
+            padding-left: 25px;
+            color: #4a5568;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        
+        .guide-steps li {
+            margin-bottom: 12px;
+        }
+        
+        .guide-code {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 13px;
+            margin-top: 15px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        
+        .quick-link-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-link-btn {
+            padding: 8px 16px;
+            background-color: #e0e7ff;
+            color: #1e40af;
+            border: 1px solid #c7d2fe;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .quick-link-btn:hover {
+            background-color: #c7d2fe;
+        }
+        
+        .data-preview {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .data-preview-title {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .data-preview-content {
+            font-family: monospace;
+            font-size: 12px;
+            color: #4a5568;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: white;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        /* JSONBin批量加载进度条样式 */
+        .jsonbin-batch-options {
+            display: flex;
+            gap: 15px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+        
+        .jsonbin-option-label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .jsonbin-option-label:hover {
+            background-color: #f1f5f9;
+        }
+        
+        .bin-status-item {
+            padding: 6px 8px;
+            margin: 2px 0;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: monospace;
+        }
+        
+        .bin-status-success {
+            background-color: #d1fae5;
+            color: #065f46;
+            border-left: 3px solid #10b981;
+        }
+        
+        .bin-status-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border-left: 3px solid #ef4444;
+        }
+        
+        .bin-status-loading {
+            background-color: #dbeafe;
+            color: #1e40af;
+            border-left: 3px solid #3b82f6;
+        }
+        
+        .progress-details {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #64748b;
+        }
+        
+        .progress-details div {
+            display: flex;
+            justify-content: space-between;
+            margin: 2px 0;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .tab-container {
+                margin: 10px;
+                border-radius: 8px;
+            }
+            
+            .tab {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            
+            #price-system .button-group {
+                flex-direction: column;
+            }
+            
+            #price-system button {
+                width: 100%;
+            }
+            
+            #order-extractor .content {
+                min-height: auto;
+            }
+            
+            #order-extractor textarea {
+                min-height: 250px;
+            }
+            
+            .cloud-storage-tabs {
+                flex-direction: column;
+            }
+            
+            .cloud-storage-tab {
+                width: 100%;
+                text-align: left;
+                border-bottom: 1px solid #e0e6ed;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .jsonbin-batch-options {
+                flex-direction: column;
+            }
+            
+            .display-columns-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .settings-btn {
+                align-self: flex-start;
+            }
+        }
+        
+        /* 导入数据样式 */
+        .import-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        .import-tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #64748b;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .import-tab:hover {
+            color: #475569;
+        }
+        
+        .import-tab.active {
+            color: #1d4ed8;
+            border-bottom-color: #1d4ed8;
+        }
+        
+        .import-content {
+            display: none;
+        }
+        
+        .import-content.active {
+            display: block;
+        }
+        
+        .link-import-area {
+            margin-top: 10px;
+            padding: 20px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .link-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .link-input-group input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .link-input-group button {
+            padding: 12px 20px;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .link-input-group button:hover {
+            background-color: #2563eb;
+        }
+        
+        .fixed-link-note {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 10px;
+            padding: 12px;
+            background-color: #f1f5f9;
+            border-radius: 6px;
+            line-height: 1.5;
+        }
+        
+        .loading-indicator {
+            display: none;
+            text-align: center;
+            padding: 15px;
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .loading-indicator.active {
+            display: block;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- 设置模态框 -->
+    <div class="modal" id="settingsModal">
+        <h2><i class="fas fa-cog"></i> 系统设置</h2>
+        
+        <div class="settings-section">
+            <div class="settings-title">
+                <i class="fas fa-columns"></i> 显示字段设置
+            </div>
+            <p style="font-size: 14px; color: #64748b; margin-bottom: 15px;">
+                选择要在搜索结果中显示的字段：
+            </p>
+            <div class="display-columns-grid" id="displayColumnsGrid">
+                <!-- 这里会动态生成复选框 -->
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <div class="settings-title">
+                <i class="fas fa-search-minus"></i> 页面缩放设置
+            </div>
+            <p style="font-size: 14px; color: #64748b; margin-bottom: 15px;">
+                调整页面显示大小：
+            </p>
+            <div class="zoom-buttons" id="zoomButtons">
+                <!-- 缩放按钮会在这里动态生成 -->
+            </div>
+            <div class="current-zoom-display" id="currentZoomDisplay">
+                当前缩放：100%
+            </div>
+        </div>
+        
+        <div class="settings-buttons">
+            <button class="reset-btn" id="resetSettingsBtn">
+                <i class="fas fa-undo"></i> 恢复默认
+            </button>
+            <button class="cancel-btn" id="cancelSettingsBtn">
+                <i class="fas fa-times"></i> 取消
+            </button>
+            <button class="save-btn" id="saveSettingsBtn">
+                <i class="fas fa-save"></i> 保存设置
+            </button>
+        </div>
+    </div>
+
+    <!-- 直接使用选项卡容器，没有单独的标题栏 -->
+    <div class="tab-container">
+        <!-- 简洁的选项卡标题 -->
+        <div class="tabs-header">
+            <h2><i class="fas fa-cogs"></i> 
+                <a href="https://note.ms/202520252025999" target="_blank" style="color: white; text-decoration: none;">
+                    FRRK综合管理系统
+                </a>
+            </h2>
+            <button class="settings-btn" id="openSettingsBtn">
+                <i class="fas fa-sliders-h"></i> 设置
+            </button>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="price-system">价格查询系统</button>
+            <button class="tab" data-tab="order-extractor">订单信息提取</button>
+            <button class="tab" data-tab="price-converter">价格表格转换</button>
+        </div>
+        
+        <!-- 价格查询系统 -->
+        <div id="price-system" class="tab-content active">
+            <div class="container">
+                <h1>FRRK系列产品价格查询系统</h1>
+                
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="输入产品编号或关键词进行查询..." autofocus>
+                    <button id="search-button">搜索</button>
+                </div>
+                
+                <div class="button-group">
+                    <button id="add-data-button">添加数据</button>
+                    <button id="import-data-button" class="secondary">导入数据</button>
+                    <button id="export-data-button" class="secondary">导出数据</button>
+                    <button id="cloud-storage-button" class="secondary">
+                        <i class="fas fa-cloud"></i> 云存储
+                    </button>
+                    <button id="reset-data-button" class="danger">重置数据</button>
+                </div>
+                
+                <div class="results-info" id="results-info"></div>
+                
+                <div class="results-container" id="results-container">
+                    <div class="no-results">请输入查询条件并点击搜索</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 订单信息提取工具 -->
+        <div id="order-extractor" class="tab-content">
+            <div class="container">
+                <h2><i class="fas fa-file-alt"></i> 电商订单信息提取工具</h2>
+                <div class="content">
+                    <div class="section">
+                        <h3>原始订单文本</h3>
+                        <textarea id="inputText" class="input-area" placeholder="请粘贴电商平台订单信息..."></textarea>
+                        
+                        <!-- 修改这里：添加保密发货复选框 -->
+                        <div class="controls">
+                            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px; flex-wrap: wrap;">
+                                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                                    <input type="checkbox" id="secretShippingCheckbox" style="width: 16px; height: 16px;">
+                                    <span style="font-size: 14px; color: #4a5568;">在结果末尾添加"保密发货"</span>
+                                </label>
+                            </div>
+                            
+                            <div class="controls">
+                                <button class="process-btn" onclick="processOrder()">
+                                    <i class="fas fa-cogs"></i> 提取商品信息
+                                </button>
+                                <button class="secondary-btn" onclick="pasteFromClipboard()">
+                                    <i class="fas fa-paste"></i> 从剪贴板粘贴
+                                </button>
+                                <button class="secondary-btn" onclick="clearAll()">
+                                    <i class="fas fa-eraser"></i> 清空
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 12px;">
+                            <h4><i class="fas fa-vial"></i> 测试示例</h4>
+                            <button class="example-btn" onclick="loadExample()">加载示例订单</button>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h3>提取结果</h3>
+                        <textarea id="outputText" class="output-area" placeholder="提取结果将显示在这里..." readonly></textarea>
+                        
+                        <div class="result-controls">
+                            <button class="copy-btn" onclick="copyResult()">
+                                <i class="fas fa-copy"></i> 复制结果
+                            </button>
+                            <button class="secondary-btn" onclick="downloadResult()">
+                                <i class="fas fa-download"></i> 下载为TXT
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 价格表格转换器 -->
+        <div id="price-converter" class="tab-content">
+            <div class="container">
+                <h2><i class="fas fa-exchange-alt"></i> 价格表格转换器</h2>
+                <p>上传Excel价格表格，自动转换为JSON格式并下载</p>
+                
+                <div class="upload-area" id="uploadArea">
+                    <label class="upload-label">上传Excel文件</label>
+                    <p class="upload-hint">将文件拖放到此区域，或点击"选择文件"按钮</p>
+                    <input type="file" id="fileInput" class="file-input" accept=".xlsx,.xls">
+                    <button id="processBtn" class="button" disabled>处理文件</button>
+                </div>
+                
+                <div class="loading" id="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>正在处理文件，请稍候...</p>
+                </div>
+                
+                <div class="error" id="error" style="display: none;">
+                    <p id="errorMessage"></p>
+                </div>
+                
+                <div class="result-area" id="resultArea">
+                    <div class="result-header">
+                        <div class="result-title">转换结果</div>
+                        <div class="result-count" id="resultCount">0 条记录</div>
+                    </div>
+                    <button id="downloadBtn" class="button button-success">下载TXT文件</button>
+                    <div class="result-container" id="resultContainer">
+                        <!-- 转换后的内容将显示在这里 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 价格查询系统的模态框 -->
+    <div class="overlay" id="overlay"></div>
+    
+    <!-- 添加数据表单 -->
+    <div class="modal" id="dataModal">
+        <h2 id="modalTitle">添加新产品数据</h2>
+        
+        <div class="tab-buttons">
+            <button class="tab-button active" data-tab="single">单条添加</button>
+            <button class="tab-button" data-tab="batch">批量添加</button>
+        </div>
+        
+        <div class="tab-content active" id="single-tab">
+            <div class="form-group">
+                <label for="product-id">产品编号:</label>
+                <input type="text" id="product-id" placeholder="例如: FRRK-03 圆环">
+            </div>
+            <div class="form-group">
+                <label for="price-3">三档价:</label>
+                <input type="number" id="price-3" placeholder="例如: 71" step="0.01">
+            </div>
+            <div class="form-group">
+                <label for="price-98">三档98折:</label>
+                <input type="number" id="price-98" placeholder="例如: 69.58" step="0.01">
+            </div>
+            <div class="form-group">
+                <label for="price-97">三档97折:</label>
+                <input type="number" id="price-97" placeholder="例如: 68.87" step="0.01">
+            </div>
+            <div class="form-group">
+                <label for="price-96">三档96折:</label>
+                <input type="number" id="price-96" placeholder="例如: 68.16" step="0.01">
+            </div>
+            <div class="form-group">
+                <label for="price-95">三档95折:</label>
+                <input type="number" id="price-95" placeholder="例如: 67.45" step="0.01">
+            </div>
+            <div class="form-group">
+                <label for="price-94">三档94折:</label>
+                <input type="number" id="price-94" placeholder="例如: 66.74" step="0.01">
+            </div>
+            <div class="form-group">
+                <label for="price-93">三档93折:</label>
+                <input type="number" id="price-93" placeholder="例如: 66.03" step="0.01">
+            </div>
+            <div class="form-group">
+                <label for="price-92">三档92折:</label>
+                <input type="number" id="price-92" placeholder="例如: 65.32" step="0.01">
+            </div>
+            <div class="form-group">
+                <label for="cost">成本:</label>
+                <input type="number" id="cost" placeholder="例如: 43" step="0.01">
+            </div>
+            <div class="form-buttons">
+                <button id="paste-data-button" class="secondary">从剪贴板粘贴</button>
+                <button id="cancel-add">取消</button>
+                <button id="submit-add">提交</button>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="batch-tab">
+            <div class="form-group">
+                <label for="batch-data">批量数据 (JSON格式):</label>
+                <textarea id="batch-data" placeholder='例如: [{"编号":"产品1", "三档价":100, ...}, {"编号":"产品2", "三档价":200, ...}]'></textarea>
+            </div>
+            <div class="form-buttons">
+                <button id="paste-batch-button" class="secondary">从剪贴板粘贴</button>
+                <button id="cancel-batch">取消</button>
+                <button id="submit-batch">提交</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导入数据表单 -->
+    <div class="modal" id="importModal">
+        <h2>导入数据</h2>
+        
+        <div class="import-tabs">
+            <button class="import-tab active" data-tab="paste">粘贴JSON</button>
+            <button class="import-tab" data-tab="link">从链接导入</button>
+        </div>
+        
+        <div class="import-content active" id="paste-tab">
+            <div class="form-group">
+                <label for="import-data">粘贴JSON数据:</label>
+                <textarea id="import-data" placeholder='粘贴完整的JSON数据...'></textarea>
+            </div>
+            <div class="form-buttons">
+                <button id="cancel-import">取消</button>
+                <button id="confirm-import">导入</button>
+            </div>
+        </div>
+        
+        <div class="import-content" id="link-tab">
+            <div class="link-import-area">
+                <p>从指定链接导入数据：</p>
+                <div class="link-input-group">
+                    <input type="url" id="import-link" placeholder="输入包含JSON数据的URL链接" value="https://note.ms/202520252025999">
+                    <button id="fetch-data-btn">获取数据</button>
+                </div>
+                
+                <div class="fixed-link-note">
+                    <i class="fas fa-info-circle"></i> 
+                    <strong>注意：</strong>note.ms等网站可能受到防护，无法直接获取数据。
+                    推荐使用云存储功能。
+                </div>
+                
+                <div class="loading-indicator" id="link-loading">
+                    <i class="fas fa-spinner fa-spin"></i> 正在获取数据...
+                </div>
+                
+                <div class="form-group" style="margin-top: 15px;">
+                    <label for="link-data">获取的数据：</label>
+                    <textarea id="link-data" placeholder='从链接获取的数据将显示在这里...' readonly rows="6"></textarea>
+                </div>
+            </div>
+            <div class="form-buttons">
+                <button id="cancel-link">取消</button>
+                <button id="confirm-link" disabled>导入数据</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导出数据表单 -->
+    <div class="modal" id="exportModal">
+        <h2>导出数据</h2>
+        <div class="form-group">
+            <label for="export-data">当前所有数据 (JSON格式):</label>
+            <textarea id="export-data" readonly></textarea>
+        </div>
+        <div class="form-buttons">
+            <button id="copy-export">复制到剪贴板</button>
+            <button id="close-export">关闭</button>
+        </div>
+    </div>
+
+    <!-- 确认重置对话框 -->
+    <div class="modal" id="confirmResetModal">
+        <h2>确认重置数据</h2>
+        <p>您确定要重置所有数据吗？此操作无法撤销！</p>
+        <div class="form-buttons">
+            <button id="cancel-reset">取消</button>
+            <button id="confirm-reset" class="danger">确认重置</button>
+        </div>
+    </div>
+
+    <!-- 新增云端存储模态框 -->
+    <div class="modal" id="cloudStorageModal">
+        <h2><i class="fas fa-cloud"></i> 云端数据存储</h2>
+        
+        <div class="cloud-storage-tabs">
+            <button class="cloud-storage-tab active" data-tab="github">GitHub存储</button>
+            <button class="cloud-storage-tab" data-tab="gitee">Gitee存储</button>
+            <button class="cloud-storage-tab" data-tab="jsonbin">JSONBin存储</button>
+            <button class="cloud-storage-tab" data-tab="custom">自定义存储</button>
+        </div>
+        
+        <div class="cloud-storage-content active" id="github-tab">
+            <div class="cloud-service">
+                <div class="service-header">
+                    <i class="fab fa-github service-icon"></i>
+                    <div class="service-title">GitHub Gist / GitHub Raw</div>
+                </div>
+                
+                <div class="service-description">
+                    将数据存储到GitHub Gist或GitHub仓库中，支持版本控制和多设备同步。完全免费，适合个人和团队使用。
+                </div>
+                
+                <div class="service-features">
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>完全免费</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>版本控制</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>多设备同步</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>高可靠性</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>访问速度快</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>支持私有仓库</span>
+                    </div>
+                </div>
+                
+                <div class="service-config">
+                    <div class="config-group">
+                        <label class="config-label">GitHub Gist Raw URL:</label>
+                        <input type="url" id="githubGistUrl" class="config-input" 
+                               placeholder="https://gist.githubusercontent.com/用户名/gist-id/raw/文件名.json">
+                        <div class="config-hint">
+                            在GitHub Gist中创建文件后，点击"Raw"按钮获取链接。示例：https://gist.githubusercontent.com/yourusername/abcdef123456/raw/product-data.json
+                        </div>
+                    </div>
+                    
+                    <div class="config-group">
+                        <label class="config-label">GitHub Raw URL:</label>
+                        <input type="url" id="githubRawUrl" class="config-input" 
+                               placeholder="https://raw.githubusercontent.com/用户名/仓库名/分支名/文件路径.json">
+                        <div class="config-hint">
+                            在GitHub仓库中创建文件后，获取Raw链接。示例：https://raw.githubusercontent.com/yourusername/yourrepo/main/data.json
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn primary" onclick="saveToGithub()">
+                            <i class="fas fa-cloud-upload-alt"></i> 保存到GitHub
+                        </button>
+                        <button class="action-btn secondary" onclick="loadFromGithub()">
+                            <i class="fas fa-cloud-download-alt"></i> 从GitHub加载
+                        </button>
+                        <button class="action-btn success" onclick="openGithubHelp()">
+                            <i class="fas fa-question-circle"></i> 使用指南
+                        </button>
+                    </div>
+                    
+                    <div class="quick-link-buttons">
+                        <button class="quick-link-btn" onclick="copyCurrentData()">
+                            <i class="fas fa-copy"></i> 复制JSON数据
+                        </button>
+                        <button class="quick-link-btn" onclick="openGistCreate()">
+                            <i class="fab fa-github"></i> 创建Gist
+                        </button>
+                        <button class="quick-link-btn" onclick="openGithubRepo()">
+                            <i class="fab fa-github"></i> 创建仓库
+                        </button>
+                    </div>
+                    
+                    <div class="status-indicator" id="githubStatus"></div>
+                    
+                    <div class="url-preview" id="githubUrlPreview">
+                        <div class="url-preview-title">生成的数据URL：</div>
+                        <div class="url-preview-content" id="githubGeneratedUrl"></div>
+                    </div>
+                </div>
+                
+                <div class="github-guide">
+                    <div class="guide-title">
+                        <i class="fas fa-graduation-cap"></i> GitHub使用指南
+                    </div>
+                    <ol class="guide-steps">
+                        <li><strong>注册GitHub账号</strong>（免费）访问 <a href="https://github.com" target="_blank">github.com</a></li>
+                        <li><strong>创建Gist</strong>：访问 <a href="https://gist.github.com" target="_blank">gist.github.com</a></li>
+                        <li><strong>粘贴JSON数据</strong>，文件名设为 product-data.json</li>
+                        <li><strong>点击"Create public gist"</strong> 创建公开Gist</li>
+                        <li><strong>点击"Raw"按钮</strong>，复制链接地址</li>
+                        <li><strong>将链接粘贴到上面的输入框中</strong></li>
+                        <li><strong>点击"从GitHub加载"</strong> 即可导入数据</li>
+                    </ol>
+                    <pre class="guide-code">// JSON数据格式示例
+[
+  {
+    "编号": "FRRK-01",
+    "三档价": "100.00",
+    "三档98折": "98.00",
+    "三档97折": "97.00",
+    "三档96折": "96.00",
+    "三档95折": "95.00",
+    "三档94折": "94.00",
+    "三档93折": "93.00",
+    "三档92折": "92.00",
+    "成本": "50.00"
+  },
+  {
+    "编号": "FRRK-02",
+    "三档价": "120.00",
+    "三档98折": "117.60",
+    "三档97折": "116.40",
+    "三档96折": "115.20",
+    "三档95折": "114.00",
+    "三档94折": "112.80",
+    "三档93折": "111.60",
+    "三档92折": "110.40",
+    "成本": "60.00"
+  }
+]</pre>
+                </div>
+            </div>
+        </div>
+        
+        <div class="cloud-storage-content" id="gitee-tab">
+            <div class="cloud-service">
+                <div class="service-header">
+                    <i class="fas fa-code service-icon"></i>
+                    <div class="service-title">Gitee（码云）存储</div>
+                </div>
+                
+                <div class="service-description">
+                    国内版的GitHub，访问速度更快，适合国内用户使用。支持公开和私有仓库。
+                </div>
+                
+                <div class="service-features">
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>国内访问快</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>完全免费</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>中文界面</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>支持私有仓库</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>文件大小限制宽松</span>
+                    </div>
+                </div>
+                
+                <div class="service-config">
+                    <div class="config-group">
+                        <label class="config-label">Gitee Raw URL:</label>
+                        <input type="url" id="giteeRawUrl" class="config-input" 
+                               placeholder="https://gitee.com/用户名/仓库名/raw/分支名/文件路径.json">
+                        <div class="config-hint">
+                            在Gitee仓库中创建文件后，点击"原始数据"获取Raw链接。示例：https://gitee.com/yourusername/yourrepo/raw/master/data.json
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn primary" onclick="saveToGitee()">
+                            <i class="fas fa-cloud-upload-alt"></i> 保存到Gitee
+                        </button>
+                        <button class="action-btn secondary" onclick="loadFromGitee()">
+                            <i class="fas fa-cloud-download-alt"></i> 从Gitee加载
+                        </button>
+                        <button class="action-btn success" onclick="openGiteeHelp()">
+                            <i class="fas fa-question-circle"></i> 使用指南
+                        </button>
+                    </div>
+                    
+                    <div class="quick-link-buttons">
+                        <button class="quick-link-btn" onclick="copyCurrentData()">
+                            <i class="fas fa-copy"></i> 复制JSON数据
+                        </button>
+                        <button class="quick-link-btn" onclick="openGiteeCreate()">
+                            <i class="fas fa-code"></i> 创建Gitee仓库
+                        </button>
+                    </div>
+                    
+                    <div class="status-indicator" id="giteeStatus"></div>
+                    
+                    <div class="url-preview" id="giteeUrlPreview">
+                        <div class="url-preview-title">生成的数据URL：</div>
+                        <div class="url-preview-content" id="giteeGeneratedUrl"></div>
+                    </div>
+                </div>
+                
+                <div class="gitee-guide">
+                    <div class="guide-title">
+                        <i class="fas fa-graduation-cap"></i> Gitee使用指南
+                    </div>
+                    <ol class="guide-steps">
+                        <li><strong>注册Gitee账号</strong>（免费）访问 <a href="https://gitee.com" target="_blank">gitee.com</a></li>
+                        <li><strong>创建仓库</strong>：点击"新建仓库"</li>
+                        <li><strong>上传JSON文件</strong>：在仓库中点击"上传文件"</li>
+                        <li><strong>创建文件</strong>：文件名设为 product-data.json</li>
+                        <li><strong>提交文件</strong>：填写提交信息后提交</li>
+                        <li><strong>获取Raw链接</strong>：点击文件 → 点击"原始数据" → 复制链接</li>
+                        <li><strong>将链接粘贴到输入框中</strong></li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 改进的JSONBin存储模块 -->
+        <div class="cloud-storage-content" id="jsonbin-tab">
+            <div class="cloud-service">
+                <div class="service-header">
+                    <i class="fas fa-database service-icon"></i>
+                    <div class="service-title">JSONBin.io 专业存储</div>
+                </div>
+                
+                
+                
+                <div class="service-config">
+                    <div class="config-group">
+                        <label class="config-label">JSONBin ID / URLs (每行一个，或用逗号分隔):</label>
+                        <textarea id="jsonbinUrls" class="config-input" rows="4" 
+                                  placeholder="输入多个JSONBin ID或URL，每行一个：
+https://api.jsonbin.io/v3/b/your-bin-id-1
+https://api.jsonbin.io/v3/b/your-bin-id-2
+或者用逗号分隔：bin-id-1, bin-id-2, bin-id-3"></textarea>
+                        <div class="config-hint">
+                            支持多种格式：<br>
+                            1. 每行一个Bin ID或URL<br>
+                            2. 用逗号、分号或空格分隔的多个ID<br>
+                            3. 单个URL格式：https://api.jsonbin.io/v3/b/your-bin-id
+                        </div>
+                    </div>
+                    
+                    <div class="config-group">
+                        <label class="config-label">API密钥:</label>
+                        <input type="password" id="jsonbinApiKey" class="config-input" 
+                               placeholder="所有Bin共用的API密钥（如果Bin是私有的）">
+                        <div class="config-hint">
+                            在 <a href="https://jsonbin.io" target="_blank">jsonbin.io</a> 注册后获取API密钥。
+                            如果所有Bin都是公开的，可不填。
+                        </div>
+                    </div>
+                    
+                    <div class="config-group">
+                        <label class="config-label">批量操作选项:</label>
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 8px;">
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="radio" name="jsonbinMergeMode" value="replace" checked> 替换现有数据
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="radio" name="jsonbinMergeMode" value="merge"> 合并数据
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="radio" name="jsonbinMergeMode" value="deduplicate"> 合并并去重
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn primary" onclick="saveToMultipleJsonbins()">
+                            <i class="fas fa-cloud-upload-alt"></i> 保存到多个Bin
+                        </button>
+                        <button class="action-btn secondary" onclick="loadFromMultipleJsonbins()">
+                            <i class="fas fa-cloud-download-alt"></i> 从多个Bin加载
+                        </button>
+                        <button class="action-btn secondary" onclick="loadFromSingleJsonbin()">
+                            <i class="fas fa-cloud-download-alt"></i> 从单个Bin加载
+                        </button>
+                        <button class="action-btn success" onclick="createJsonbin()">
+                            <i class="fas fa-plus-circle"></i> 创建新Bin
+                        </button>
+                    </div>
+                    
+                    <div class="quick-link-buttons">
+                        <button class="quick-link-btn" onclick="copyCurrentData()">
+                            <i class="fas fa-copy"></i> 复制JSON数据
+                        </button>
+                        <button class="quick-link-btn" onclick="testJsonbinConnection()">
+                            <i class="fas fa-vial"></i> 测试连接
+                        </button>
+                        <button class="quick-link-btn" onclick="clearJsonbinInputs()">
+                            <i class="fas fa-eraser"></i> 清空输入
+                        </button>
+                    </div>
+                    
+                    <div class="status-indicator" id="jsonbinStatus"></div>
+                    
+                    <div class="url-preview" id="multiBinProgress" style="display: none;">
+                        <div class="url-preview-title">批量加载进度：</div>
+                        <div class="url-preview-content">
+                            <div id="progressBarContainer" style="margin: 8px 0;">
+                                <div style="width: 100%; height: 6px; background-color: #e2e8f0; border-radius: 3px;">
+                                    <div id="progressBar" style="height: 100%; width: 0%; background-color: #3b82f6; border-radius: 3px; transition: width 0.3s;"></div>
+                                </div>
+                            </div>
+                            <div id="progressText" style="font-size: 12px; color: #4a5568;">等待开始...</div>
+                            <div id="binStatusList" style="margin-top: 8px; max-height: 150px; overflow-y: auto;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="url-preview" id="jsonbinUrlPreview">
+                        <div class="url-preview-title">批量操作结果：</div>
+                        <div class="url-preview-content" id="jsonbinGeneratedUrl"></div>
+                    </div>
+                </div>
+                
+                <div class="github-guide">
+                    <div class="guide-title">
+                        <i class="fas fa-graduation-cap"></i> JSONBin使用指南（多Bin功能）
+                    </div>
+                    <ol class="guide-steps">
+                        
+                    </ol>
+                    <pre class="guide-code">// 多Bin加载示例
+6947541143b1c97be9fbfc70
+694754beae596e708fa7bdb2
+6947553143b1c97be9fbfdea
+694755a643b1c97be9fbfe73
+69475607ae596e708fa7bf5b
+6947562d43b1c97be9fbff00
+69644f1dae596e708fd5c83b
+
+数据列表：
+0-4：6947541143b1c97be9fbfc70
+5-33：694754beae596e708fa7bdb2
+34-70：6947553143b1c97be9fbfdea
+71-103：694755a643b1c97be9fbfe73
+104-172：69475607ae596e708fa7bf5b
+173-267：6947562d43b1c97be9fbff00
+268-314：69644f1dae596e708fd5c83b
+
+备用：696452b6d0ea881f406549fd
+备用2：69645412ae596e708fd5d16b
+兽龙：695220e0ae596e708fb7681d 
+
+// 操作选项：
+// - 替换现有数据：完全替换当前数据
+// - 合并数据：简单追加到现有数据后
+// - 合并并去重：根据"编号"字段去重后合并</pre>
+                </div>
+            </div>
+        </div>
+        
+        <div class="cloud-storage-content" id="custom-tab">
+            <div class="cloud-service">
+                <div class="service-header">
+                    <i class="fas fa-cogs service-icon"></i>
+                    <div class="service-title">自定义存储服务</div>
+                </div>
+                
+                <div class="service-description">
+                    使用任何支持HTTP的存储服务，如云存储、对象存储、自建服务器等。
+                </div>
+                
+                <div class="service-features">
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>高度灵活</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>支持各种服务</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>自定义认证</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check feature-icon"></i>
+                        <span>自建服务可用</span>
+                    </div>
+                </div>
+                
+                <div class="service-config">
+                    <div class="config-group">
+                        <label class="config-label">上传URL（PUT/POST）:</label>
+                        <input type="url" id="customUploadUrl" class="config-input" 
+                               placeholder="https://your-storage-service.com/upload 或 https://api.yourservice.com/data">
+                        <div class="config-hint">
+                            用于上传数据的API端点。支持PUT或POST方法。
+                        </div>
+                    </div>
+                    
+                    <div class="config-group">
+                        <label class="config-label">下载URL（GET）:</label>
+                        <input type="url" id="customDownloadUrl" class="config-input" 
+                               placeholder="https://your-storage-service.com/download/data.json 或 https://api.yourservice.com/data">
+                        <div class="config-hint">
+                            用于下载数据的URL。可以是API端点或直接文件链接。
+                        </div>
+                    </div>
+                    
+                    <div class="config-group">
+                        <label class="config-label">认证信息（可选）:</label>
+                        <input type="text" id="customAuth" class="config-input" 
+                               placeholder="Bearer token、API密钥、Basic认证等">
+                        <div class="config-hint">
+                            如果需要认证，填写认证信息。格式如："Bearer YOUR_TOKEN" 或 "Basic base64_encoded"。
+                        </div>
+                    </div>
+                    
+                    <div class="config-group">
+                        <label class="config-label">自定义Header（JSON格式，可选）:</label>
+                        <textarea id="customHeaders" class="config-input" rows="3" 
+                                  placeholder='{"Content-Type": "application/json", "Authorization": "Bearer YOUR_TOKEN"}'></textarea>
+                        <div class="config-hint">
+                            自定义HTTP请求头，必须是有效的JSON格式。
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn primary" onclick="saveToCustom()">
+                            <i class="fas fa-cloud-upload-alt"></i> 上传到自定义服务
+                        </button>
+                        <button class="action-btn secondary" onclick="loadFromCustom()">
+                            <i class="fas fa-cloud-download-alt"></i> 从自定义服务加载
+                        </button>
+                        <button class="action-btn success" onclick="testCustomConnection()">
+                            <i class="fas fa-vial"></i> 测试连接
+                        </button>
+                    </div>
+                    
+                    <div class="status-indicator" id="customStatus"></div>
+                    
+                    <div class="url-preview" id="customUrlPreview">
+                        <div class="url-preview-title">生成的数据URL示例：</div>
+                        <div class="url-preview-content" id="customGeneratedUrl"></div>
+                    </div>
+                </div>
+                
+                <div class="github-guide">
+                    <div class="guide-title">
+                        <i class="fas fa-graduation-cap"></i> 支持的存储服务
+                    </div>
+                    <ol class="guide-steps">
+                        <li><strong>Vercel / Netlify</strong>：部署一个简单的JSON API</li>
+                        <li><strong>Firebase</strong>：使用Firebase Realtime Database或Firestore</li>
+                        <li><strong>Supabase</strong>：开源的Firebase替代品</li>
+                        <li><strong>AWS S3 / Google Cloud Storage</strong>：对象存储服务</li>
+                        <li><strong>自建服务器</strong>：使用Node.js、Python等搭建API</li>
+                        <li><strong>其他云服务</strong>：任何支持HTTP API的服务</li>
+                    </ol>
+                    <pre class="guide-code">// 简单的Node.js API示例
+const express = require('express');
+const app = express();
+app.use(express.json());
+
+let productData = [];
+
+app.get('/api/data', (req, res) => {
+    res.json(productData);
+});
+
+app.put('/api/data', (req, res) => {
+    productData = req.body;
+    res.json({success: true, count: productData.length});
+});
+
+app.listen(3000);</pre>
+                </div>
+            </div>
+        </div>
+        
+        <div class="data-preview">
+            <div class="data-preview-title">当前数据预览（共 <span id="dataCount">0</span> 条记录）:</div>
+            <div class="data-preview-content" id="dataPreview"></div>
+        </div>
+        
+        <div class="form-buttons">
+            <button id="close-cloud">关闭</button>
+        </div>
+    </div>
+
+    <!-- 通知消息 -->
+    <div class="notification" id="notification"></div>
+    
+    <!-- 返回顶部按钮 -->
+    <button class="back-to-top" id="backToTop" title="返回顶部">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+    
+    <footer>
+        <p>FRRK综合管理系统 v1.0 | 云端数据存储功能已集成 | 技术支持：https://note.ms/202520252025999</p>
+    </footer>
+
+    <!-- 引入SheetJS库用于处理Excel文件 -->
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    
+    <script>
+        // ==================== 全局变量和通用函数 ====================
+        let productData = []; // 价格查询系统的数据
+        let currentTab = 'price-system'; // 当前选中的标签页
+        let currentCloudTab = 'github'; // 当前云存储标签页
+        
+        // 设置相关变量
+        const defaultSettings = {
+            displayColumns: {
+                '三档价': true,
+                '三档98折': true,
+                '三档97折': true,
+                '三档96折': true,
+                '三档95折': true,
+                '三档94折': true,
+                '三档93折': true,
+                '三档92折': true,
+                '成本': true
+            },
+            zoomLevel: 100 // 默认100%缩放
+        };
+        
+        let userSettings = JSON.parse(JSON.stringify(defaultSettings));
+        
+        // 所有可显示的字段
+        const allColumns = [
+            { id: '三档价', label: '三档价', icon: 'fa-tag' },
+            { id: '三档98折', label: '三档98折', icon: 'fa-percent' },
+            { id: '三档97折', label: '三档97折', icon: 'fa-percent' },
+            { id: '三档96折', label: '三档96折', icon: 'fa-percent' },
+            { id: '三档95折', label: '三档95折', icon: 'fa-percent' },
+            { id: '三档94折', label: '三档94折', icon: 'fa-percent' },
+            { id: '三档93折', label: '三档93折', icon: 'fa-percent' },
+            { id: '三档92折', label: '三档92折', icon: 'fa-percent' },
+            { id: '成本', label: '成本', icon: 'fa-dollar-sign' }
+        ];
+        
+        // 缩放级别选项
+        const zoomOptions = [
+            { level: 80, label: '80%', icon: 'fa-search-minus' },
+            { level: 90, label: '90%', icon: 'fa-search-minus' },
+            { level: 100, label: '100%', icon: 'fa-search' },
+            { level: 110, label: '110%', icon: 'fa-search-plus' },
+            { level: 120, label: '120%', icon: 'fa-search-plus' }
+        ];
+        
+        // 初始化设置
+        function initSettings() {
+            // 从本地存储加载用户设置
+            const savedSettings = localStorage.getItem('frrkUserSettings');
+            if (savedSettings) {
+                try {
+                    userSettings = JSON.parse(savedSettings);
+                } catch (e) {
+                    console.error('加载设置失败，使用默认设置:', e);
+                    userSettings = JSON.parse(JSON.stringify(defaultSettings));
+                }
+            }
+            
+            // 应用缩放设置
+            applyZoom(userSettings.zoomLevel);
+            
+            // 设置按钮点击事件
+            document.getElementById('openSettingsBtn').addEventListener('click', showSettingsModal);
+            
+            // 设置模态框事件
+            document.getElementById('cancelSettingsBtn').addEventListener('click', hideSettingsModal);
+            document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+            document.getElementById('resetSettingsBtn').addEventListener('click', resetSettings);
+        }
+        
+        // 显示设置模态框
+        function showSettingsModal() {
+            // 生成显示字段的复选框
+            const displayColumnsGrid = document.getElementById('displayColumnsGrid');
+            displayColumnsGrid.innerHTML = '';
+            
+            allColumns.forEach(column => {
+                const checkboxId = `column-${column.id}`;
+                const isChecked = userSettings.displayColumns[column.id] !== false; // 默认为true
+                
+                const checkboxHtml = `
+                    <div class="column-checkbox">
+                        <input type="checkbox" id="${checkboxId}" ${isChecked ? 'checked' : ''}>
+                        <label for="${checkboxId}">
+                            <i class="fas ${column.icon}"></i> ${column.label}
+                        </label>
+                    </div>
+                `;
+                displayColumnsGrid.innerHTML += checkboxHtml;
+            });
+            
+            // 生成缩放按钮
+            const zoomButtons = document.getElementById('zoomButtons');
+            zoomButtons.innerHTML = '';
+            
+            zoomOptions.forEach(zoomOption => {
+                const isActive = userSettings.zoomLevel === zoomOption.level;
+                const buttonHtml = `
+                    <button class="zoom-btn ${isActive ? 'active' : ''}" data-zoom="${zoomOption.level}">
+                        <i class="fas ${zoomOption.icon}"></i> ${zoomOption.label}
+                    </button>
+                `;
+                zoomButtons.innerHTML += buttonHtml;
+            });
+            
+            // 更新当前缩放显示
+            document.getElementById('currentZoomDisplay').textContent = `当前缩放：${userSettings.zoomLevel}%`;
+            
+            // 添加缩放按钮事件
+            document.querySelectorAll('.zoom-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const zoomLevel = parseInt(this.getAttribute('data-zoom'));
+                    
+                    // 更新按钮状态
+                    document.querySelectorAll('.zoom-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 更新显示
+                    document.getElementById('currentZoomDisplay').textContent = `当前缩放：${zoomLevel}%`;
+                    
+                    // 临时应用缩放预览
+                    applyZoom(zoomLevel);
+                });
+            });
+            
+            showModal('settingsModal');
+        }
+        
+        // 隐藏设置模态框
+        function hideSettingsModal() {
+            // 恢复之前的缩放设置
+            applyZoom(userSettings.zoomLevel);
+            hideAllModals();
+        }
+        
+        // 保存设置
+        function saveSettings() {
+            // 保存显示字段设置
+            const displayColumns = {};
+            allColumns.forEach(column => {
+                const checkboxId = `column-${column.id}`;
+                const checkbox = document.getElementById(checkboxId);
+                displayColumns[column.id] = checkbox.checked;
+            });
+            userSettings.displayColumns = displayColumns;
+            
+            // 保存缩放设置
+            const activeZoomBtn = document.querySelector('.zoom-btn.active');
+            if (activeZoomBtn) {
+                userSettings.zoomLevel = parseInt(activeZoomBtn.getAttribute('data-zoom'));
+            }
+            
+            // 保存到本地存储
+            localStorage.setItem('frrkUserSettings', JSON.stringify(userSettings));
+            
+            // 应用设置
+            applyZoom(userSettings.zoomLevel);
+            
+            // 如果当前是价格查询页面，重新搜索以应用新的显示设置
+            if (currentTab === 'price-system') {
+                performSearch();
+            }
+            
+            hideAllModals();
+            showNotification('设置已保存', 'success');
+        }
+        
+        // 重置设置
+        function resetSettings() {
+            if (confirm('确定要恢复默认设置吗？')) {
+                userSettings = JSON.parse(JSON.stringify(defaultSettings));
+                localStorage.setItem('frrkUserSettings', JSON.stringify(userSettings));
+                applyZoom(userSettings.zoomLevel);
+                
+                // 刷新设置界面
+                showSettingsModal();
+                showNotification('已恢复默认设置', 'success');
+            }
+        }
+        
+        // 应用缩放
+        function applyZoom(zoomLevel) {
+            // 移除所有缩放类
+            document.body.classList.remove('zoom-80', 'zoom-90', 'zoom-110', 'zoom-120');
+            
+            // 应用新的缩放类
+            if (zoomLevel !== 100) {
+                document.body.classList.add(`zoom-${zoomLevel}`);
+            }
+        }
+        
+        // 切换标签页
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                
+                // 更新标签按钮状态
+                document.querySelectorAll('.tab').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // 更新标签内容
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(tabId).classList.add('active');
+                
+                currentTab = tabId;
+                
+                // 如果是价格查询系统，初始化数据
+                if (tabId === 'price-system') {
+                    initPriceSystem();
+                }
+            });
+        });
+        
+        // 显示通知
+        function showNotification(message, type = 'success', duration = 3000) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification';
+            
+            if (type === 'error') {
+                notification.classList.add('error');
+            } else if (type === 'warning') {
+                notification.classList.add('warning');
+            } else if (type === 'info') {
+                notification.classList.add('info');
+            }
+            
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, duration);
+        }
+        
+        // 显示模态框
+        function showModal(modalId) {
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById(modalId).style.display = 'block';
+            
+            // 如果是云存储模态框，更新数据预览
+            if (modalId === 'cloudStorageModal') {
+                updateCurrentDataPreview();
+            }
+        }
+        
+        // 隐藏所有模态框
+        function hideAllModals() {
+            document.getElementById('overlay').style.display = 'none';
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+        
+        // 返回顶部按钮
+        window.addEventListener('scroll', function() {
+            const backToTop = document.getElementById('backToTop');
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+        
+        document.getElementById('backToTop').addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // 更新当前数据预览
+        function updateCurrentDataPreview() {
+            const dataCount = document.getElementById('dataCount');
+            const dataPreview = document.getElementById('dataPreview');
+            
+            dataCount.textContent = productData.length;
+            
+            if (productData.length === 0) {
+                dataPreview.textContent = '暂无数据';
+                return;
+            }
+            
+            // 显示前3条数据作为预览
+            const previewData = productData.slice(0, 3);
+            const previewText = previewData.map(item => 
+                `编号: ${item.编号 || '无'}, 三档价: ${item.三档价 || '0'}, 成本: ${item.成本 || '0'}`
+            ).join('\n');
+            
+            dataPreview.textContent = previewText;
+            
+            if (productData.length > 3) {
+                dataPreview.textContent += `\n... 还有 ${productData.length - 3} 条记录`;
+            }
+        }
+        
+        // 复制当前数据到剪贴板
+        function copyCurrentData() {
+            const jsonStr = JSON.stringify(productData, null, 2);
+            navigator.clipboard.writeText(jsonStr)
+                .then(() => showNotification('当前数据已复制到剪贴板', 'success'))
+                .catch(err => {
+                    showNotification('复制失败，请手动复制', 'error');
+                    console.error('复制失败:', err);
+                });
+        }
+        
+        // ==================== 云端存储功能 ====================
+        
+        // 初始化云存储功能
+        function initCloudStorage() {
+            // 云存储按钮点击事件
+            document.getElementById('cloud-storage-button').addEventListener('click', function() {
+                showModal('cloudStorageModal');
+            });
+            
+            // 云存储标签切换
+            document.querySelectorAll('#cloudStorageModal .cloud-storage-tab').forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // 更新标签按钮状态
+                    document.querySelectorAll('#cloudStorageModal .cloud-storage-tab').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // 更新标签内容
+                    document.querySelectorAll('#cloudStorageModal .cloud-storage-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                    
+                    currentCloudTab = tabId;
+                    
+                    // 更新URL预览
+                    updateUrlPreview();
+                });
+            });
+            
+            // 关闭云存储模态框
+            document.getElementById('close-cloud').addEventListener('click', hideAllModals);
+            
+            // 初始化URL预览
+            updateUrlPreview();
+        }
+        
+        // 更新URL预览
+        function updateUrlPreview() {
+            switch(currentCloudTab) {
+                case 'github':
+                    document.getElementById('githubUrlPreview').style.display = 'block';
+                    document.getElementById('giteeUrlPreview').style.display = 'none';
+                    document.getElementById('jsonbinUrlPreview').style.display = 'none';
+                    document.getElementById('customUrlPreview').style.display = 'none';
+                    document.getElementById('multiBinProgress').style.display = 'none';
+                    break;
+                case 'gitee':
+                    document.getElementById('githubUrlPreview').style.display = 'none';
+                    document.getElementById('giteeUrlPreview').style.display = 'block';
+                    document.getElementById('jsonbinUrlPreview').style.display = 'none';
+                    document.getElementById('customUrlPreview').style.display = 'none';
+                    document.getElementById('multiBinProgress').style.display = 'none';
+                    break;
+                case 'jsonbin':
+                    document.getElementById('githubUrlPreview').style.display = 'none';
+                    document.getElementById('giteeUrlPreview').style.display = 'none';
+                    document.getElementById('jsonbinUrlPreview').style.display = 'block';
+                    document.getElementById('customUrlPreview').style.display = 'none';
+                    break;
+                case 'custom':
+                    document.getElementById('githubUrlPreview').style.display = 'none';
+                    document.getElementById('giteeUrlPreview').style.display = 'none';
+                    document.getElementById('jsonbinUrlPreview').style.display = 'none';
+                    document.getElementById('customUrlPreview').style.display = 'block';
+                    document.getElementById('multiBinProgress').style.display = 'none';
+                    break;
+            }
+        }
+        
+        // 显示状态消息
+        function showStatus(statusId, message, type = 'info') {
+            const statusElement = document.getElementById(statusId);
+            statusElement.textContent = message;
+            statusElement.className = 'status-indicator';
+            
+            if (type === 'success') {
+                statusElement.classList.add('status-success');
+            } else if (type === 'error') {
+                statusElement.classList.add('status-error');
+            } else {
+                statusElement.classList.add('status-info');
+            }
+            
+            statusElement.style.display = 'block';
+            
+            // 5秒后自动隐藏
+            setTimeout(() => {
+                statusElement.style.display = 'none';
+            }, 5000);
+        }
+        
+        // ==================== 增强的JSONBin多Bin功能 ====================
+        
+        // 解析多种格式的多Bin输入
+        function parseMultipleJsonbinIds(inputText) {
+            if (!inputText || !inputText.trim()) {
+                return [];
+            }
+            
+            const lines = inputText.split('\n');
+            let allIds = [];
+            
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+                
+                // 检查是否是逗号、分号分隔的多个ID
+                if (trimmed.includes(',') || trimmed.includes(';') || trimmed.includes(' ')) {
+                    // 按多种分隔符分割
+                    const separators = /[,;\s]+/;
+                    const ids = trimmed.split(separators).map(id => id.trim()).filter(id => id);
+                    allIds = [...allIds, ...ids];
+                } else {
+                    allIds.push(trimmed);
+                }
+            });
+            
+            // 从每个条目中提取Bin ID
+            return allIds.map(item => {
+                // 如果是完整URL，提取ID
+                if (item.includes('jsonbin.io/v3/b/')) {
+                    const match = item.match(/\/b\/([^\/\s]+)/);
+                    return match ? match[1] : item;
+                }
+                // 如果是简化的bin_id格式（24位十六进制）
+                else if (item.match(/^[a-f0-9]{24}$/)) {
+                    return item;
+                }
+                // 其他情况原样返回
+                return item;
+            }).filter(id => id && id.length > 0); // 过滤空值
+        }
+        
+        // 测试JSONBin连接
+        async function testJsonbinConnection() {
+            const inputText = document.getElementById('jsonbinUrls').value.trim();
+            const apiKey = document.getElementById('jsonbinApiKey').value.trim();
+            
+            if (!inputText) {
+                showStatus('jsonbinStatus', '请输入要测试的JSONBin ID', 'error');
+                return;
+            }
+            
+            const binIds = parseMultipleJsonbinIds(inputText);
+            
+            if (binIds.length === 0) {
+                showStatus('jsonbinStatus', '未找到有效的JSONBin ID', 'error');
+                return;
+            }
+            
+            showStatus('jsonbinStatus', `开始测试 ${binIds.length} 个Bin的连接...`, 'info');
+            
+            const results = [];
+            let successCount = 0;
+            let failCount = 0;
+            
+            for (let i = 0; i < binIds.length; i++) {
+                const binId = binIds[i];
+                try {
+                    const testUrl = `https://api.jsonbin.io/v3/b/${binId}`;
+                    const headers = apiKey ? { 'X-Master-Key': apiKey } : {};
+                    
+                    const response = await fetch(testUrl, { headers });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        results.push({
+                            binId,
+                            status: 'success',
+                            recordCount: Array.isArray(data.record) ? data.record.length : 1,
+                            metadata: data.metadata
+                        });
+                        successCount++;
+                    } else {
+                        results.push({
+                            binId,
+                            status: 'error',
+                            message: `HTTP ${response.status}`
+                        });
+                        failCount++;
+                    }
+                } catch (error) {
+                    results.push({
+                        binId,
+                        status: 'error',
+                        message: error.message
+                    });
+                    failCount++;
+                }
+            }
+            
+            // 显示测试结果
+            let resultMessage = `测试完成：${successCount} 成功，${failCount} 失败\n\n`;
+            results.forEach(result => {
+                if (result.status === 'success') {
+                    resultMessage += `✓ ${result.binId}: ${result.recordCount} 条记录\n`;
+                } else {
+                    resultMessage += `✗ ${result.binId}: ${result.message}\n`;
+                }
+            });
+            
+            showStatus('jsonbinStatus', resultMessage, failCount === 0 ? 'success' : failCount === binIds.length ? 'error' : 'warning');
+        }
+        
+        // 从单个JSONBin加载（兼容旧功能）
+        async function loadFromSingleJsonbin() {
+            const inputText = document.getElementById('jsonbinUrls').value.trim();
+            const apiKey = document.getElementById('jsonbinApiKey').value.trim();
+            const mergeMode = document.querySelector('input[name="jsonbinMergeMode"]:checked').value;
+            
+            const binIds = parseMultipleJsonbinIds(inputText);
+            
+            if (binIds.length === 0) {
+                showStatus('jsonbinStatus', '请输入JSONBin ID', 'error');
+                return;
+            }
+            
+            // 如果只输入了一个ID，调用原来的单个加载函数
+            if (binIds.length === 1) {
+                await loadSingleJsonbin(binIds[0], apiKey, mergeMode);
+            } else {
+                // 如果输入了多个ID，提示使用批量功能
+                if (confirm(`检测到 ${binIds.length} 个Bin ID。\n\n请点击"确定"使用批量加载功能，或点击"取消"只加载第一个Bin。`)) {
+                    await loadFromMultipleJsonbins();
+                } else {
+                    await loadSingleJsonbin(binIds[0], apiKey, mergeMode);
+                }
+            }
+        }
+        
+        // 从单个JSONBin加载数据
+        async function loadSingleJsonbin(binId, apiKey, mergeMode) {
+            showStatus('jsonbinStatus', `正在从JSONBin加载数据...`, 'info');
+            
+            try {
+                const fetchUrl = `https://api.jsonbin.io/v3/b/${binId}`;
+                const headers = {};
+                
+                if (apiKey) {
+                    headers['X-Master-Key'] = apiKey;
+                }
+                
+                const response = await fetch(fetchUrl, { headers });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || `HTTP错误: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                const importedData = result.record;
+                
+                if (!Array.isArray(importedData)) {
+                    throw new Error('数据格式错误：应为数组');
+                }
+                
+                processImportedData(importedData, mergeMode, `JSONBin (${binId})`);
+                
+                document.getElementById('jsonbinGeneratedUrl').textContent = `从 ${binId} 成功加载 ${importedData.length} 条记录`;
+                document.getElementById('jsonbinUrlPreview').style.display = 'block';
+                
+            } catch (error) {
+                showStatus('jsonbinStatus', `加载失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 从多个JSONBin批量加载数据
+        async function loadFromMultipleJsonbins() {
+            const inputText = document.getElementById('jsonbinUrls').value.trim();
+            const apiKey = document.getElementById('jsonbinApiKey').value.trim();
+            const mergeMode = document.querySelector('input[name="jsonbinMergeMode"]:checked').value;
+            
+            const binIds = parseMultipleJsonbinIds(inputText);
+            
+            if (binIds.length === 0) {
+                showStatus('jsonbinStatus', '请输入JSONBin ID', 'error');
+                return;
+            }
+            
+            // 显示进度面板
+            const progressPanel = document.getElementById('multiBinProgress');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const binStatusList = document.getElementById('binStatusList');
+            
+            progressPanel.style.display = 'block';
+            progressBar.style.width = '0%';
+            progressText.textContent = `准备加载 ${binIds.length} 个Bin...`;
+            binStatusList.innerHTML = '';
+            
+            showStatus('jsonbinStatus', `开始批量加载 ${binIds.length} 个Bin的数据...`, 'info');
+            
+            const allImportedData = [];
+            const loadResults = [];
+            
+            for (let i = 0; i < binIds.length; i++) {
+                const binId = binIds[i];
+                
+                // 更新进度
+                const progressPercent = Math.round(((i + 1) / binIds.length) * 100);
+                progressBar.style.width = `${progressPercent}%`;
+                progressText.textContent = `正在加载第 ${i + 1}/${binIds.length} 个Bin: ${binId}`;
+                
+                try {
+                    const fetchUrl = `https://api.jsonbin.io/v3/b/${binId}`;
+                    const headers = apiKey ? { 'X-Master-Key': apiKey } : {};
+                    
+                    // 添加状态到列表
+                    const statusItem = document.createElement('div');
+                    statusItem.style.cssText = 'padding: 4px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px;';
+                    statusItem.innerHTML = `<span style="color: #6b7280;">${binId}</span> - <span style="color: #9ca3af;">加载中...</span>`;
+                    binStatusList.appendChild(statusItem);
+                    
+                    const response = await fetch(fetchUrl, { headers });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.message || `HTTP ${response.status}`);
+                    }
+                    
+                    const result = await response.json();
+                    const importedData = result.record;
+                    
+                    if (!Array.isArray(importedData)) {
+                        throw new Error('数据格式错误：应为数组');
+                    }
+                    
+                    allImportedData.push(...importedData);
+                    
+                    // 更新状态为成功
+                    statusItem.innerHTML = `<span style="color: #6b7280;">${binId}</span> - <span style="color: #10b981;">成功 (${importedData.length} 条)</span>`;
+                    loadResults.push({
+                        binId,
+                        status: 'success',
+                        count: importedData.length
+                    });
+                    
+                } catch (error) {
+                    // 更新状态为失败
+                    const statusItem = binStatusList.lastElementChild || document.createElement('div');
+                    statusItem.style.cssText = 'padding: 4px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px;';
+                    statusItem.innerHTML = `<span style="color: #6b7280;">${binId}</span> - <span style="color: #ef4444;">失败: ${error.message}</span>`;
+                    binStatusList.appendChild(statusItem);
+                    
+                    loadResults.push({
+                        binId,
+                        status: 'error',
+                        error: error.message
+                    });
+                }
+            }
+            
+            // 处理所有加载的数据
+            if (allImportedData.length > 0) {
+                const uniqueData = mergeMode === 'deduplicate' 
+                    ? removeDuplicates(allImportedData)
+                    : allImportedData;
+                
+                processImportedData(uniqueData, mergeMode, '多个JSONBin');
+                
+                // 显示批量加载结果
+                const successCount = loadResults.filter(r => r.status === 'success').length;
+                const totalRecords = loadResults.reduce((sum, r) => sum + (r.count || 0), 0);
+                
+                let resultSummary = `批量加载完成：\n`;
+                resultSummary += `✓ 成功: ${successCount}/${binIds.length} 个Bin\n`;
+                resultSummary += `✓ 总记录: ${totalRecords} 条\n`;
+                
+                if (mergeMode === 'deduplicate') {
+                    resultSummary += `✓ 去重后: ${uniqueData.length} 条\n`;
+                }
+                
+                document.getElementById('jsonbinGeneratedUrl').textContent = resultSummary;
+                document.getElementById('jsonbinUrlPreview').style.display = 'block';
+                
+                showStatus('jsonbinStatus', resultSummary, successCount === binIds.length ? 'success' : 'warning');
+            } else {
+                showStatus('jsonbinStatus', '所有Bin加载失败，未获取到数据', 'error');
+            }
+            
+            // 最终进度
+            progressText.textContent = `批量加载完成，共获取 ${allImportedData.length} 条记录`;
+        }
+        
+        // 保存到多个JSONBin
+        async function saveToMultipleJsonbins() {
+            if (productData.length === 0) {
+                showStatus('jsonbinStatus', '当前没有数据可保存', 'error');
+                return;
+            }
+            
+            const inputText = document.getElementById('jsonbinUrls').value.trim();
+            const apiKey = document.getElementById('jsonbinApiKey').value.trim();
+            
+            if (!inputText) {
+                showStatus('jsonbinStatus', '请输入要保存到的JSONBin ID', 'error');
+                return;
+            }
+            
+            const binIds = parseMultipleJsonbinIds(inputText);
+            
+            if (binIds.length === 0) {
+                showStatus('jsonbinStatus', '未找到有效的JSONBin ID', 'error');
+                return;
+            }
+            
+            // 显示进度面板
+            const progressPanel = document.getElementById('multiBinProgress');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const binStatusList = document.getElementById('binStatusList');
+            
+            progressPanel.style.display = 'block';
+            progressBar.style.width = '0%';
+            progressText.textContent = `准备保存到 ${binIds.length} 个Bin...`;
+            binStatusList.innerHTML = '';
+            
+            showStatus('jsonbinStatus', `正在保存到 ${binIds.length} 个Bin...`, 'info');
+            
+            const results = [];
+            
+            for (let i = 0; i < binIds.length; i++) {
+                const binId = binIds[i];
+                
+                // 更新进度
+                const progressPercent = Math.round(((i + 1) / binIds.length) * 100);
+                progressBar.style.width = `${progressPercent}%`;
+                progressText.textContent = `正在保存到第 ${i + 1}/${binIds.length} 个Bin: ${binId}`;
+                
+                try {
+                    const updateUrl = `https://api.jsonbin.io/v3/b/${binId}`;
+                    const headers = {
+                        'Content-Type': 'application/json'
+                    };
+                    
+                    if (apiKey) {
+                        headers['X-Master-Key'] = apiKey;
+                    }
+                    
+                    // 添加状态到列表
+                    const statusItem = document.createElement('div');
+                    statusItem.style.cssText = 'padding: 4px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px;';
+                    statusItem.innerHTML = `<span style="color: #6b7280;">${binId}</span> - <span style="color: #9ca3af;">保存中...</span>`;
+                    binStatusList.appendChild(statusItem);
+                    
+                    const response = await fetch(updateUrl, {
+                        method: 'PUT',
+                        headers: headers,
+                        body: JSON.stringify(productData)
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.message || `HTTP错误: ${response.status}`);
+                    }
+                    
+                    const result = await response.json();
+                    results.push({
+                        binId,
+                        status: 'success',
+                        metadata: result.metadata
+                    });
+                    
+                    // 更新状态为成功
+                    statusItem.innerHTML = `<span style="color: #6b7280;">${binId}</span> - <span style="color: #10b981;">保存成功</span>`;
+                    
+                } catch (error) {
+                    // 更新状态为失败
+                    const statusItem = binStatusList.lastElementChild || document.createElement('div');
+                    statusItem.style.cssText = 'padding: 4px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px;';
+                    statusItem.innerHTML = `<span style="color: #6b7280;">${binId}</span> - <span style="color: #ef4444;">失败: ${error.message}</span>`;
+                    binStatusList.appendChild(statusItem);
+                    
+                    results.push({
+                        binId,
+                        status: 'error',
+                        error: error.message
+                    });
+                }
+            }
+            
+            // 显示保存结果
+            const successCount = results.filter(r => r.status === 'success').length;
+            let resultMessage = `保存完成：${successCount}/${binIds.length} 成功\n\n`;
+            
+            results.forEach(result => {
+                if (result.status === 'success') {
+                    resultMessage += `✓ ${result.binId}: 保存成功\n`;
+                } else {
+                    resultMessage += `✗ ${result.binId}: ${result.error}\n`;
+                }
+            });
+            
+            showStatus('jsonbinStatus', resultMessage, successCount === binIds.length ? 'success' : successCount > 0 ? 'warning' : 'error');
+            
+            if (successCount > 0) {
+                document.getElementById('jsonbinGeneratedUrl').textContent = `数据已保存到 ${successCount} 个Bin`;
+                document.getElementById('jsonbinUrlPreview').style.display = 'block';
+            }
+            
+            // 最终进度
+            progressText.textContent = `批量保存完成，成功 ${successCount} 个Bin`;
+        }
+        
+        // 处理导入的数据（根据合并模式）
+        function processImportedData(importedData, mergeMode, sourceName) {
+            if (mergeMode === 'replace') {
+                // 替换模式：完全替换现有数据
+                productData = importedData;
+                saveDataToLocalStorage(productData);
+                showNotification(`从${sourceName}成功加载 ${importedData.length} 条数据（替换现有数据）`, 'success');
+            } else if (mergeMode === 'merge') {
+                // 合并模式：简单追加
+                const oldCount = productData.length;
+                productData = [...productData, ...importedData];
+                saveDataToLocalStorage(productData);
+                showNotification(`从${sourceName}成功合并 ${importedData.length} 条数据（现有 ${oldCount} + 新增 ${importedData.length}）`, 'success');
+            } else if (mergeMode === 'deduplicate') {
+                // 合并并去重模式
+                const oldCount = productData.length;
+                const allData = [...productData, ...importedData];
+                productData = removeDuplicates(allData);
+                saveDataToLocalStorage(productData);
+                const duplicateCount = oldCount + importedData.length - productData.length;
+                showNotification(`从${sourceName}成功合并并去重 ${importedData.length} 条数据（跳过 ${duplicateCount} 条重复）`, 'success');
+            }
+            
+            updateCurrentDataPreview();
+        }
+        
+        // 数据去重函数（基于编号字段）
+        function removeDuplicates(dataArray) {
+            const seen = new Set();
+            const uniqueData = [];
+            
+            dataArray.forEach(item => {
+                const key = item.编号 || JSON.stringify(item);
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    uniqueData.push(item);
+                }
+            });
+            
+            return uniqueData;
+        }
+        
+        // 清空JSONBin输入
+        function clearJsonbinInputs() {
+            document.getElementById('jsonbinUrls').value = '';
+            document.getElementById('jsonbinApiKey').value = '';
+            document.getElementById('jsonbinGeneratedUrl').textContent = '';
+            document.getElementById('jsonbinUrlPreview').style.display = 'none';
+            document.getElementById('multiBinProgress').style.display = 'none';
+            showStatus('jsonbinStatus', '输入已清空', 'info');
+        }
+        
+        // 创建新的JSONBin
+        function createJsonbin() {
+            window.open('https://jsonbin.io/', '_blank');
+            showStatus('jsonbinStatus', '请在新打开的页面中创建Bin，然后复制Bin ID到这里', 'info');
+        }
+        
+        // ==================== GitHub功能 ====================
+        
+        // 保存到GitHub
+        async function saveToGithub() {
+            if (productData.length === 0) {
+                showStatus('githubStatus', '当前没有数据可保存', 'error');
+                return;
+            }
+            
+            const gistUrl = document.getElementById('githubGistUrl').value.trim();
+            const rawUrl = document.getElementById('githubRawUrl').value.trim();
+            
+            if (!gistUrl && !rawUrl) {
+                showStatus('githubStatus', '请输入GitHub链接', 'error');
+                return;
+            }
+            
+            showStatus('githubStatus', '正在准备数据...', 'info');
+            
+            // 复制数据到剪贴板，让用户手动上传
+            const jsonStr = JSON.stringify(productData, null, 2);
+            try {
+                await navigator.clipboard.writeText(jsonStr);
+                showStatus('githubStatus', '数据已复制到剪贴板，请粘贴到GitHub Gist或仓库文件中', 'success');
+                
+                // 显示使用提示
+                setTimeout(() => {
+                    if (confirm('数据已复制到剪贴板。\n\n1. 访问 gist.github.com 或您的GitHub仓库\n2. 创建新文件或编辑现有文件\n3. 粘贴数据并保存\n4. 获取Raw链接后填入上面的输入框\n\n是否现在打开GitHub Gist？')) {
+                        openGistCreate();
+                    }
+                }, 1000);
+            } catch (err) {
+                showStatus('githubStatus', '复制失败，请手动复制数据', 'error');
+                console.error('复制失败:', err);
+            }
+        }
+        
+        // 从GitHub加载
+        async function loadFromGithub() {
+            const gistUrl = document.getElementById('githubGistUrl').value.trim();
+            const rawUrl = document.getElementById('githubRawUrl').value.trim();
+            
+            let url = gistUrl || rawUrl;
+            
+            if (!url) {
+                showStatus('githubStatus', '请输入GitHub链接', 'error');
+                return;
+            }
+            
+            showStatus('githubStatus', '正在从GitHub获取数据...', 'info');
+            
+            try {
+                // 添加时间戳避免缓存
+                const fetchUrl = url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+                const response = await fetch(fetchUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP错误: ${response.status}`);
+                }
+                
+                const text = await response.text();
+                
+                try {
+                    const importedData = JSON.parse(text);
+                    
+                    if (!Array.isArray(importedData)) {
+                        throw new Error('数据格式错误：应为数组');
+                    }
+                    
+                    // 询问导入方式
+                    const clearExisting = confirm(`成功获取 ${importedData.length} 条数据\n\n点击"确定"：清除现有数据后导入\n点击"取消"：合并到现有数据中`);
+                    
+                    if (clearExisting) {
+                        productData = importedData;
+                        showStatus('githubStatus', `已导入 ${importedData.length} 条数据（替换现有数据）`, 'success');
+                    } else {
+                        // 合并数据，避免重复
+                        const existingIds = new Set(productData.map(item => item.编号));
+                        let newCount = 0;
+                        let duplicateCount = 0;
+                        
+                        importedData.forEach(item => {
+                            if (!existingIds.has(item.编号)) {
+                                productData.push(item);
+                                existingIds.add(item.编号);
+                                newCount++;
+                            } else {
+                                duplicateCount++;
+                            }
+                        });
+                        
+                        showStatus('githubStatus', `已导入 ${newCount} 条新数据，跳过 ${duplicateCount} 条重复数据`, 'success');
+                    }
+                    
+                    // 保存到本地存储
+                    saveDataToLocalStorage(productData);
+                    
+                    // 更新页面显示
+                    updateCurrentDataPreview();
+                    
+                    // 显示通知
+                    showNotification(`从GitHub成功加载 ${importedData.length} 条数据`, 'success');
+                    
+                } catch (jsonError) {
+                    showStatus('githubStatus', `JSON解析错误: ${jsonError.message}`, 'error');
+                }
+                
+            } catch (error) {
+                showStatus('githubStatus', `获取数据失败: ${error.message}`, 'error');
+                console.error('GitHub数据获取失败:', error);
+            }
+        }
+        
+        // 打开GitHub帮助
+        function openGithubHelp() {
+            window.open('https://docs.github.com/en/github/writing-on-github/creating-gists', '_blank');
+        }
+        
+        // 打开创建Gist页面
+        function openGistCreate() {
+            window.open('https://gist.github.com', '_blank');
+        }
+        
+        // 打开创建仓库页面
+        function openGithubRepo() {
+            window.open('https://github.com/new', '_blank');
+        }
+        
+        // ==================== Gitee功能 ====================
+        
+        // 保存到Gitee
+        async function saveToGitee() {
+            if (productData.length === 0) {
+                showStatus('giteeStatus', '当前没有数据可保存', 'error');
+                return;
+            }
+            
+            const rawUrl = document.getElementById('giteeRawUrl').value.trim();
+            
+            if (!rawUrl) {
+                showStatus('giteeStatus', '请输入Gitee链接', 'error');
+                return;
+            }
+            
+            showStatus('giteeStatus', '正在准备数据...', 'info');
+            
+            // 复制数据到剪贴板，让用户手动上传
+            const jsonStr = JSON.stringify(productData, null, 2);
+            try {
+                await navigator.clipboard.writeText(jsonStr);
+                showStatus('giteeStatus', '数据已复制到剪贴板，请粘贴到Gitee仓库文件中', 'success');
+                
+                setTimeout(() => {
+                    if (confirm('数据已复制到剪贴板。\n\n是否现在打开Gitee？')) {
+                        openGiteeCreate();
+                    }
+                }, 1000);
+            } catch (err) {
+                showStatus('giteeStatus', '复制失败，请手动复制数据', 'error');
+            }
+        }
+        
+        // 从Gitee加载
+        async function loadFromGitee() {
+            const rawUrl = document.getElementById('giteeRawUrl').value.trim();
+            
+            if (!rawUrl) {
+                showStatus('giteeStatus', '请输入Gitee链接', 'error');
+                return;
+            }
+            
+            showStatus('giteeStatus', '正在从Gitee获取数据...', 'info');
+            
+            try {
+                const fetchUrl = rawUrl + (rawUrl.includes('?') ? '&' : '?') + '_t=' + Date.now();
+                const response = await fetch(fetchUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP错误: ${response.status}`);
+                }
+                
+                const text = await response.text();
+                
+                try {
+                    const importedData = JSON.parse(text);
+                    
+                    if (!Array.isArray(importedData)) {
+                        throw new Error('数据格式错误：应为数组');
+                    }
+                    
+                    const clearExisting = confirm(`成功获取 ${importedData.length} 条数据\n\n点击"确定"：清除现有数据后导入\n点击"取消"：合并到现有数据中`);
+                    
+                    if (clearExisting) {
+                        productData = importedData;
+                        showStatus('giteeStatus', `已导入 ${importedData.length} 条数据（替换现有数据）`, 'success');
+                    } else {
+                        const existingIds = new Set(productData.map(item => item.编号));
+                        let newCount = 0;
+                        let duplicateCount = 0;
+                        
+                        importedData.forEach(item => {
+                            if (!existingIds.has(item.编号)) {
+                                productData.push(item);
+                                existingIds.add(item.编号);
+                                newCount++;
+                            } else {
+                                duplicateCount++;
+                            }
+                        });
+                        
+                        showStatus('giteeStatus', `已导入 ${newCount} 条新数据，跳过 ${duplicateCount} 条重复数据`, 'success');
+                    }
+                    
+                    saveDataToLocalStorage(productData);
+                    updateCurrentDataPreview();
+                    showNotification(`从Gitee成功加载 ${importedData.length} 条数据`, 'success');
+                    
+                } catch (jsonError) {
+                    showStatus('giteeStatus', `JSON解析错误: ${jsonError.message}`, 'error');
+                }
+                
+            } catch (error) {
+                showStatus('giteeStatus', `获取数据失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 打开Gitee帮助
+        function openGiteeHelp() {
+            window.open('https://gitee.com/help/articles/4114', '_blank');
+        }
+        
+        // 打开创建Gitee仓库
+        function openGiteeCreate() {
+            window.open('https://gitee.com/projects/new', '_blank');
+        }
+        
+        // ==================== 自定义存储功能 ====================
+        
+        // 保存到自定义服务
+        async function saveToCustom() {
+            if (productData.length === 0) {
+                showStatus('customStatus', '当前没有数据可保存', 'error');
+                return;
+            }
+            
+            const uploadUrl = document.getElementById('customUploadUrl').value.trim();
+            
+            if (!uploadUrl) {
+                showStatus('customStatus', '请输入上传URL', 'error');
+                return;
+            }
+            
+            showStatus('customStatus', '正在上传数据到自定义服务...', 'info');
+            
+            try {
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+                
+                // 添加认证信息
+                const auth = document.getElementById('customAuth').value.trim();
+                if (auth) {
+                    headers['Authorization'] = auth;
+                }
+                
+                // 添加自定义headers
+                const customHeaders = document.getElementById('customHeaders').value.trim();
+                if (customHeaders) {
+                    try {
+                        const customHeadersObj = JSON.parse(customHeaders);
+                        Object.assign(headers, customHeadersObj);
+                    } catch (e) {
+                        showStatus('customStatus', `自定义Header格式错误: ${e.message}`, 'error');
+                        return;
+                    }
+                }
+                
+                const response = await fetch(uploadUrl, {
+                    method: 'PUT', // 默认使用PUT，部分服务可能用POST
+                    headers: headers,
+                    body: JSON.stringify(productData)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP错误: ${response.status}`);
+                }
+                
+                showStatus('customStatus', '数据已成功上传到自定义服务', 'success');
+                
+            } catch (error) {
+                showStatus('customStatus', `上传失败: ${error.message}`, 'error');
+                console.error('自定义服务上传失败:', error);
+            }
+        }
+        
+        // 从自定义服务加载
+        async function loadFromCustom() {
+            const downloadUrl = document.getElementById('customDownloadUrl').value.trim();
+            
+            if (!downloadUrl) {
+                showStatus('customStatus', '请输入下载URL', 'error');
+                return;
+            }
+            
+            showStatus('customStatus', '正在从自定义服务获取数据...', 'info');
+            
+            try {
+                const headers = {};
+                
+                // 添加认证信息
+                const auth = document.getElementById('customAuth').value.trim();
+                if (auth) {
+                    headers['Authorization'] = auth;
+                }
+                
+                // 添加自定义headers
+                const customHeaders = document.getElementById('customHeaders').value.trim();
+                if (customHeaders) {
+                    try {
+                        const customHeadersObj = JSON.parse(customHeaders);
+                        Object.assign(headers, customHeadersObj);
+                    } catch (e) {
+                        showStatus('customStatus', `自定义Header格式错误: ${e.message}`, 'error');
+                        return;
+                    }
+                }
+                
+                const response = await fetch(downloadUrl, { headers });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP错误: ${response.status}`);
+                }
+                
+                const importedData = await response.json();
+                
+                if (!Array.isArray(importedData)) {
+                    throw new Error('数据格式错误：应为数组');
+                }
+                
+                const clearExisting = confirm(`成功获取 ${importedData.length} 条数据\n\n点击"确定"：清除现有数据后导入\n点击"取消"：合并到现有数据中`);
+                
+                if (clearExisting) {
+                    productData = importedData;
+                    showStatus('customStatus', `已导入 ${importedData.length} 条数据（替换现有数据）`, 'success');
+                } else {
+                    const existingIds = new Set(productData.map(item => item.编号));
+                    let newCount = 0;
+                    let duplicateCount = 0;
+                    
+                    importedData.forEach(item => {
+                        if (!existingIds.has(item.编号)) {
+                            productData.push(item);
+                            existingIds.add(item.编号);
+                            newCount++;
+                        } else {
+                            duplicateCount++;
+                        }
+                    });
+                    
+                    showStatus('customStatus', `已导入 ${newCount} 条新数据，跳过 ${duplicateCount} 条重复数据`, 'success');
+                }
+                
+                saveDataToLocalStorage(productData);
+                updateCurrentDataPreview();
+                showNotification(`从自定义服务成功加载 ${importedData.length} 条数据`, 'success');
+                
+            } catch (error) {
+                showStatus('customStatus', `获取失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 测试自定义连接
+        async function testCustomConnection() {
+            const downloadUrl = document.getElementById('customDownloadUrl').value.trim();
+            
+            if (!downloadUrl) {
+                showStatus('customStatus', '请输入下载URL进行测试', 'error');
+                return;
+            }
+            
+            showStatus('customStatus', '正在测试连接...', 'info');
+            
+            try {
+                const headers = {};
+                
+                const auth = document.getElementById('customAuth').value.trim();
+                if (auth) {
+                    headers['Authorization'] = auth;
+                }
+                
+                const customHeaders = document.getElementById('customHeaders').value.trim();
+                if (customHeaders) {
+                    try {
+                        const customHeadersObj = JSON.parse(customHeaders);
+                        Object.assign(headers, customHeadersObj);
+                    } catch (e) {
+                        showStatus('customStatus', `自定义Header格式错误: ${e.message}`, 'error');
+                        return;
+                    }
+                }
+                
+                const response = await fetch(downloadUrl, { 
+                    headers,
+                    method: 'HEAD' // 使用HEAD方法只获取头信息
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP错误: ${response.status}`);
+                }
+                
+                showStatus('customStatus', `连接成功！服务响应正常 (状态码: ${response.status})`, 'success');
+                
+            } catch (error) {
+                showStatus('customStatus', `连接失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // ==================== 价格查询系统功能 ====================
+        function initPriceSystem() {
+            // 初始化产品数据 - 先从本地存储加载，如果没有则使用默认数据
+            productData = loadDataFromLocalStorage() || [];
+
+            // ==================== 统一字段名 ====================
+            // 把带空格的字段名改为不带空格的
+            productData = productData.map(item => {
+                // 如果有带空格的字段，复制到不带空格的字段
+                if (item['三档 95折'] !== undefined) {
+                    item['三档95折'] = item['三档 95折'];
+                    // 不删除旧的带空格字段，保持兼容性
+                }
+                if (item['三档 94折'] !== undefined) {
+                    item['三档94折'] = item['三档 94折'];
+                }
+                if (item['三档 93折'] !== undefined) {
+                    item['三档93折'] = item['三档 93折'];
+                }
+                if (item['三档 92折'] !== undefined) {
+                    item['三档92折'] = item['三档 92折'];
+                }
+                return item;
+            });
+
+            // 保存统一后的数据
+            saveDataToLocalStorage(productData);
+            // ==================== 统一字段名结束 ====================
+
+            // 搜索功能
+            document.getElementById('search-button').addEventListener('click', performSearch);
+            document.getElementById('search-input').addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            // 添加数据按钮点击事件
+            document.getElementById('add-data-button').addEventListener('click', function() {
+                showModal('dataModal');
+            });
+            
+            // 导入数据按钮点击事件
+            document.getElementById('import-data-button').addEventListener('click', function() {
+                showModal('importModal');
+            });
+            
+            // 导出数据按钮点击事件
+            document.getElementById('export-data-button').addEventListener('click', function() {
+                document.getElementById('export-data').value = JSON.stringify(productData, null, 2);
+                showModal('exportModal');
+            });
+            
+            // 重置数据按钮点击事件
+            document.getElementById('reset-data-button').addEventListener('click', function() {
+                showModal('confirmResetModal');
+            });
+            
+            // 初始化云存储功能
+            initCloudStorage();
+            
+            // 标签切换功能（添加数据模态框内的标签）
+            document.querySelectorAll('#dataModal .tab-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // 更新标签按钮状态
+                    document.querySelectorAll('#dataModal .tab-button').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // 更新标签内容
+                    document.querySelectorAll('#dataModal .tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // 导入模态框标签切换
+            document.querySelectorAll('#importModal .import-tab').forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // 更新标签按钮状态
+                    document.querySelectorAll('#importModal .import-tab').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // 更新标签内容
+                    document.querySelectorAll('#importModal .import-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // 从链接获取数据
+            document.getElementById('fetch-data-btn').addEventListener('click', async function() {
+                const linkInput = document.getElementById('import-link');
+                const url = linkInput.value.trim();
+                const loadingIndicator = document.getElementById('link-loading');
+                const linkDataTextarea = document.getElementById('link-data');
+                const confirmLinkBtn = document.getElementById('confirm-link');
+                
+                if (!url) {
+                    showNotification('请输入链接地址', 'error');
+                    return;
+                }
+                
+                // 显示加载状态
+                loadingIndicator.classList.add('active');
+                linkDataTextarea.value = '正在获取数据...';
+                confirmLinkBtn.disabled = true;
+                
+                try {
+                    const fetchUrl = url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+                    const response = await fetch(fetchUrl);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP错误: ${response.status}`);
+                    }
+                    
+                    const text = await response.text();
+                    
+                    // 尝试解析JSON数据
+                    try {
+                        const jsonData = JSON.parse(text);
+                        linkDataTextarea.value = JSON.stringify(jsonData, null, 2);
+                        confirmLinkBtn.disabled = false;
+                        showNotification('数据获取成功，请检查数据后点击"导入数据"', 'success');
+                    } catch (jsonError) {
+                        // 如果不是有效的JSON，可能是文本格式，直接显示
+                        linkDataTextarea.value = text;
+                        confirmLinkBtn.disabled = false;
+                        showNotification('获取到文本数据，请检查是否为JSON格式', 'warning');
+                    }
+                    
+                } catch (error) {
+                    linkDataTextarea.value = `获取数据失败: ${error.message}`;
+                    confirmLinkBtn.disabled = true;
+                    showNotification(`获取数据失败: ${error.message}`, 'error');
+                } finally {
+                    loadingIndicator.classList.remove('active');
+                }
+            });
+            
+            // 导入链接数据
+            document.getElementById('confirm-link').addEventListener('click', function() {
+                const linkDataText = document.getElementById('link-data').value.trim();
+                
+                if (!linkDataText) {
+                    showNotification('请先获取数据', 'error');
+                    return;
+                }
+                
+                try {
+                    let importedData;
+                    
+                    // 尝试解析为JSON
+                    try {
+                        importedData = JSON.parse(linkDataText);
+                    } catch (e) {
+                        // 如果不是JSON，尝试其他格式
+                        showNotification('链接返回的数据不是有效的JSON格式', 'error');
+                        return;
+                    }
+                    
+                    if (!Array.isArray(importedData)) {
+                        showNotification('数据格式不正确，应为数组', 'error');
+                        return;
+                    }
+                    
+                    productData = importedData;
+                    saveDataToLocalStorage(productData);
+                    showNotification(`成功从链接导入 ${importedData.length} 条产品数据`, 'success');
+                    hideAllModals();
+                    performSearch();
+                    
+                } catch (e) {
+                    showNotification('导入失败: ' + e.message, 'error');
+                }
+            });
+            
+            // 提交添加数据表单
+            document.getElementById('submit-add').addEventListener('click', function() {
+                const productId = document.getElementById('product-id').value.trim();
+                const price3 = document.getElementById('price-3').value.trim();
+                const price98 = document.getElementById('price-98').value.trim();
+                const price97 = document.getElementById('price-97').value.trim();
+                const price96 = document.getElementById('price-96').value.trim();
+                const price95 = document.getElementById('price-95').value.trim();
+                const price94 = document.getElementById('price-94').value.trim();
+                const price93 = document.getElementById('price-93').value.trim();
+                const price92 = document.getElementById('price-92').value.trim();
+                const cost = document.getElementById('cost').value.trim();
+                
+                if (!productId) {
+                    showNotification('请输入产品编号');
+                    return;
+                }
+                
+                const newProduct = {
+                    "编号": productId,
+                    "三档价": price3 || "0",
+                    "三档98折": price98 || "0",
+                    "三档97折": price97 || "0",
+                    "三档96折": price96 || "0",
+                    "三档95折": price95 || "0",  // 使用没有空格的字段名
+                    "三档94折": price94 || "0",  // 使用没有空格的字段名
+                    "三档93折": price93 || "0",  // 使用没有空格的字段名
+                    "三档92折": price92 || "0",  // 使用没有空格的字段名
+                    "成本": cost || "0"
+                };
+                
+                productData.push(newProduct);
+                saveDataToLocalStorage(productData);
+                showNotification('产品添加成功');
+                hideAllModals();
+                performSearch();
+                
+                // 清空表单
+                document.getElementById('product-id').value = '';
+                document.getElementById('price-3').value = '';
+                document.getElementById('price-98').value = '';
+                document.getElementById('price-97').value = '';
+                document.getElementById('price-96').value = '';
+                document.getElementById('price-95').value = '';
+                document.getElementById('price-94').value = '';
+                document.getElementById('price-93').value = '';
+                document.getElementById('price-92').value = '';
+                document.getElementById('cost').value = '';
+            });
+            
+            // 提交批量添加表单
+            document.getElementById('submit-batch').addEventListener('click', function() {
+                const batchDataText = document.getElementById('batch-data').value.trim();
+                
+                if (!batchDataText) {
+                    showNotification('请输入批量数据');
+                    return;
+                }
+                
+                try {
+                    const batchData = JSON.parse(batchDataText);
+                    if (!Array.isArray(batchData)) {
+                        showNotification('数据格式不正确，应为数组');
+                        return;
+                    }
+                    
+                    productData = productData.concat(batchData);
+                    saveDataToLocalStorage(productData);
+                    showNotification(`成功添加 ${batchData.length} 条产品数据`);
+                    hideAllModals();
+                    performSearch();
+                    
+                    // 清空表单
+                    document.getElementById('batch-data').value = '';
+                } catch (e) {
+                    showNotification('JSON格式错误: ' + e.message);
+                }
+            });
+            
+            // 从剪贴板粘贴数据
+            document.getElementById('paste-data-button').addEventListener('click', async function() {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    const lines = text.split('\n');
+                    if (lines.length >= 10) {
+                        document.getElementById('product-id').value = lines[0].trim();
+                        document.getElementById('price-3').value = lines[1].trim();
+                        document.getElementById('price-98').value = lines[2].trim();
+                        document.getElementById('price-97').value = lines[3].trim();
+                        document.getElementById('price-96').value = lines[4].trim();
+                        document.getElementById('price-95').value = lines[5].trim();
+                        document.getElementById('price-94').value = lines[6].trim();
+                        document.getElementById('price-93').value = lines[7].trim();
+                        document.getElementById('price-92').value = lines[8].trim();
+                        document.getElementById('cost').value = lines[9].trim();
+                        showNotification('数据已从剪贴板粘贴');
+                    } else {
+                        showNotification('剪贴板数据格式不正确');
+                    }
+                } catch (err) {
+                    showNotification('无法访问剪贴板: ' + err.message);
+                }
+            });
+            
+            // 从剪贴板粘贴批量数据
+            document.getElementById('paste-batch-button').addEventListener('click', async function() {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    document.getElementById('batch-data').value = text;
+                    showNotification('批量数据已从剪贴板粘贴');
+                } catch (err) {
+                    showNotification('无法访问剪贴板: ' + err.message);
+                }
+            });
+            
+            // 确认导入数据（粘贴JSON）
+            document.getElementById('confirm-import').addEventListener('click', function() {
+                const importDataText = document.getElementById('import-data').value.trim();
+                
+                if (!importDataText) {
+                    showNotification('请输入要导入的数据');
+                    return;
+                }
+                
+                try {
+                    const importedData = JSON.parse(importDataText);
+                    if (!Array.isArray(importedData)) {
+                        showNotification('数据格式不正确，应为数组');
+                        return;
+                    }
+                    
+                    productData = importedData;
+                    saveDataToLocalStorage(productData);
+                    showNotification(`成功导入 ${importedData.length} 条产品数据`);
+                    hideAllModals();
+                    performSearch();
+                    
+                    // 清空表单
+                    document.getElementById('import-data').value = '';
+                } catch (e) {
+                    showNotification('JSON格式错误: ' + e.message);
+                }
+            });
+            
+            // 复制导出数据
+            document.getElementById('copy-export').addEventListener('click', function() {
+                const exportData = document.getElementById('export-data');
+                exportData.select();
+                document.execCommand('copy');
+                showNotification('数据已复制到剪贴板');
+            });
+            
+            // 确认重置数据
+            document.getElementById('confirm-reset').addEventListener('click', function() {
+                productData = [];
+                saveDataToLocalStorage(productData);
+                showNotification('数据已重置');
+                hideAllModals();
+                document.getElementById('search-input').value = '';
+                performSearch();
+            });
+            
+            // 取消按钮点击事件
+            document.getElementById('cancel-add').addEventListener('click', hideAllModals);
+            document.getElementById('cancel-batch').addEventListener('click', hideAllModals);
+            document.getElementById('cancel-import').addEventListener('click', hideAllModals);
+            document.getElementById('cancel-link').addEventListener('click', hideAllModals);
+            document.getElementById('close-export').addEventListener('click', hideAllModals);
+            document.getElementById('cancel-reset').addEventListener('click', hideAllModals);
+            
+            // 覆盖层点击事件
+            document.getElementById('overlay').addEventListener('click', hideAllModals);
+            
+            // 初始化页面
+            performSearch();
+            updateCurrentDataPreview();
+        }
+        
+        // 加载本地存储数据
+        function loadDataFromLocalStorage() {
+            const data = localStorage.getItem('productData');
+            return data ? JSON.parse(data) : null;
+        }
+        
+        // 保存数据到本地存储
+        function saveDataToLocalStorage(data) {
+            localStorage.setItem('productData', JSON.stringify(data));
+        }
+        
+        // 搜索功能（修改后的版本，支持自定义显示字段）
+        function performSearch() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const resultsContainer = document.getElementById('results-container');
+            const resultsInfo = document.getElementById('results-info');
+            
+            if (!searchTerm) {
+                resultsContainer.innerHTML = '<div class="no-results">请输入查询条件并点击搜索</div>';
+                resultsInfo.textContent = '';
+                return;
+            }
+            
+            const filteredProducts = productData.filter(product => 
+                product.编号.toLowerCase().includes(searchTerm)
+            );
+            
+            if (filteredProducts.length === 0) {
+                resultsContainer.innerHTML = '<div class="no-results">没有找到匹配的产品</div>';
+                resultsInfo.textContent = `找到 0 个结果`;
+                return;
+            }
+            
+            resultsInfo.textContent = `找到 ${filteredProducts.length} 个结果`;
+            
+            // 根据用户设置过滤要显示的字段
+            const displayColumns = allColumns.filter(column => 
+                userSettings.displayColumns[column.id] !== false
+            );
+            
+            let html = '';
+            filteredProducts.forEach(product => {
+                html += `
+                    <div class="result-item">
+                        <div class="result-title">${product.编号}</div>
+                        <div class="result-details" style="grid-template-columns: repeat(auto-fill, minmax(${displayColumns.length <= 4 ? '250px' : '200px'}, 1fr));">
+                `;
+                
+                // 只显示用户选择的字段 - 修复字段名问题
+                displayColumns.forEach(column => {
+                    // 处理字段名差异问题
+                    let fieldValue;
+                    const columnId = column.id;
+                    
+                    // 对于95折、94折、93折、92折，检查两种可能的字段名
+                    if (columnId === '三档95折') {
+                        fieldValue = product['三档95折'] || product['三档 95折'] || '0';
+                    } else if (columnId === '三档94折') {
+                        fieldValue = product['三档94折'] || product['三档 94折'] || '0';
+                    } else if (columnId === '三档93折') {
+                        fieldValue = product['三档93折'] || product['三档 93折'] || '0';
+                    } else if (columnId === '三档92折') {
+                        fieldValue = product['三档92折'] || product['三档 92折'] || '0';
+                    } else {
+                        // 其他字段直接获取
+                        fieldValue = product[columnId] || '0';
+                    }
+                    
+                    html += `
+                        <div class="detail-item">
+                            <span class="detail-label">${column.label}:</span>
+                            <span class="price-highlight">${fieldValue}</span>
+                            <input type="number" class="quantity-input" data-price="${fieldValue}" placeholder="数量" min="1" value="1">
+                            <span class="total-amount">${fieldValue}</span>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsContainer.innerHTML = html;
+            
+            // 添加数量输入框的事件监听
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.addEventListener('input', function() {
+                    const price = parseFloat(this.getAttribute('data-price')) || 0;
+                    const quantity = parseInt(this.value) || 0;
+                    const total = (price * quantity).toFixed(2);
+                    this.nextElementSibling.textContent = total;
+                });
+            });
+        }
+        
+        // ==================== 订单信息提取工具功能 ====================
+        // 示例数据
+        const exampleOrder = `订单信息 
+订单号： 3119954451787008785
+收货人： 美登(168)
+收货地址： 河南省 南阳市 宛城区 枣林街道 长江路大梁庄万家乐园附近50米。发和图片一样的，缺货请及时告知，
+手机： 17698839827
+电话：
+发货时间： 付款后2~3天内发货 查看详情 >
+买家信息
+买家：
+会员登录名： 情调路总 
+货品
+单价（元）
+数量
+优惠（元）
+货品状态
+
+FRRK-122 扁 阴茎环阴茎锻炼阴茎笼不锈钢训练贞操锁成人情趣男用
+规格: FRRK-122 【内径35mm】弧环50mm
+货号: FRRK-122 【内径35mm】弧环50mm
+7天无理由退货 极速退款 48小时发货 跨境无忧 退货包运费
+48.00 元/个
+1
+会员价： 省2.40
+卖家修改： 减3.60元
+
+FRRK-150 弧环负极数锁阴茎笼挑战猎涩成人情趣男用贞操锁贞洁器
+规格: FRRK-150 弧环55mm
+货号: FRRK-150 弧环55mm
+7天无理由退货 极速退款 48小时发货 跨境无忧 退货包运费
+81.00 元/个
+1
+会员价： 省4.05
+卖家修改： 减1.95元
+
+FRRK-151CD 穿戴尿道塞负数锁负极不锈钢贞操锁狼牙男用成人玩具
+规格: FRRK-151 卡环45mm+皮带
+货号: FRRK-151 卡环45mm+皮带
+7天无理由退货 极速退款 48小时发货 跨境无忧 退货包运费
+85.00 元/个
+1
+会员价： 省4.25
+
+FRRK-402 DIY负极数锁阴茎笼挑战猎涩成人男用锻炼贞操锁贞洁器
+规格: 圆环45mm+全套配件
+货号: FRRK-402 圆环45mm
+7天无理由退货 72小时发货 极速退款 跨境无忧 退货包运费
+99.00 元/个
+1
+会员价： 省4.95
+卖家修改： 减1.05元
+
+FRRK-217 3D一体成型彩色负数鱼篓贞操锁贞洁器CB锁阴茎束缚鸟笼
+规格: [217#粉色]：含四环及配件
+货号: FRRK-217 粉色
+7天无理由退货 极速退款 48小时发货 跨境无忧 退货包运费
+70.00 元/个
+1
+会员价： 省3.50`;
+        
+        // 加载示例
+        function loadExample() {
+            document.getElementById('inputText').value = exampleOrder;
+            
+            // 重置复选框状态
+            const secretShippingCheckbox = document.getElementById('secretShippingCheckbox');
+            if (secretShippingCheckbox) {
+                secretShippingCheckbox.checked = false;
+            }
+            
+            showNotification('示例订单已加载', 'success');
+        }
+        
+        // 从剪贴板粘贴
+        async function pasteFromClipboard() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('inputText').value = text;
+                showNotification('已从剪贴板粘贴', 'success');
+            } catch (err) {
+                showNotification('无法访问剪贴板，请手动粘贴', 'error');
+            }
+        }
+        
+        // 清空所有
+        function clearAll() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('outputText').value = '';
+            
+            // 重置复选框状态
+            const secretShippingCheckbox = document.getElementById('secretShippingCheckbox');
+            if (secretShippingCheckbox) {
+                secretShippingCheckbox.checked = false;
+            }
+            
+            showNotification('已清空', 'success');
+        }
+        
+        // 主处理函数：提取订单信息
+        function processOrder() {
+            const startTime = performance.now();
+            const inputText = document.getElementById('inputText').value;
+            
+            if (!inputText.trim()) {
+                showNotification('请输入订单文本', 'error');
+                return;
+            }
+            
+            const lines = inputText.split(/\r?\n/);
+            const result = [];
+            const items = [];
+            
+            // 先提取订单基本信息
+            let orderInfo = [];
+            let inProductSection = false;
+            let currentProduct = null;
+            let skipNextLines = 0;
+            
+            for (let i = 0; i < lines.length; i++) {
+                // 跳过已处理的空行
+                if (skipNextLines > 0) {
+                    skipNextLines--;
+                    continue;
+                }
+                
+                const line = lines[i].trim();
+                
+                // 提取订单基本信息（前几行）
+                if (i < 10) {
+                    if (line.startsWith('订单号：') || line.startsWith('收货人：') || 
+                        line.startsWith('收货地址：') || line.startsWith('手机：')) {
+                        orderInfo.push(line);
+                        continue;
+                    }
+                }
+                
+                // 跳过买家信息等无关行
+                if (line.startsWith('买家：') || line.startsWith('会员登录名：') || 
+                    line.includes('货品') || line.includes('单价') || 
+                    line.includes('货品状态') || line.includes('买家信息') ||
+                    line === '' || line.includes('订单信息')) {
+                    continue;
+                }
+                
+                // 检测商品标题行（包含FRRK-但不包含"规格:"或"货号:"）
+                if ((line.includes('FRRK-') || line.includes('K-') || line.includes('P-') || line.includes('D-') || line.includes('P00-')|| line.includes('k-0-')|| line.includes('Y-') || line.includes('R-') || line.includes('仿-') || line.includes('乳-') || line.includes('防-') || line.includes('铜-')|| line.includes('小-') || line.includes('螺-') || line.includes('皮-') || line.includes('PA-') || line.includes('S-') || line.includes('M-') || line.includes('L-') || line.includes('尿-')|| line.includes('肤-') || line.includes('粉-') || line.includes('阴-') || line.includes('阳-') || line.includes('编-') || line.includes('G-') || line.includes('X-')|| line.includes('（-') || line.includes('(-') || line.includes('PU-')) && 
+                    !line.includes('规格:') && !line.includes('货号:')) {
+                    
+                    // 如果上一商品还未处理完，先处理
+                    if (currentProduct && currentProduct.spec && currentProduct.quantity) {
+                        items.push({
+                            spec: formatProductSpec(currentProduct.spec),
+                            quantity: currentProduct.quantity
+                        });
+                    }
+                    
+                    currentProduct = { 
+                        name: line,
+                        spec: '',
+                        quantity: 0
+                    };
+                    inProductSection = true;
+                    continue;
+                }
+                
+                // 提取货号（强制作为规格）
+                if (line.startsWith('货号:')) {
+                    const productCode = line.replace('货号:', '').trim();
+                    // 直接使用货号作为规格，无论当前是什么
+                    if (productCode) {
+                        // 确保有当前商品对象
+                        if (!currentProduct) {
+                            currentProduct = { spec: '', quantity: 0 };
+                        }
+                        currentProduct.spec = productCode;
+                    }
+                    continue;
+                }
+
+                // 规格行只作为参考（如果还没有货号）
+                if (line.startsWith('规格:')) {
+                    // 如果没有货号，也没有规格，使用规格行
+                    if (!currentProduct || !currentProduct.spec) {
+                        if (!currentProduct) {
+                            currentProduct = { spec: '', quantity: 0 };
+                        }
+                        currentProduct.spec = line.replace('规格:', '').trim();
+                    }
+                    continue;
+                }
+            
+                // 查找数量行（价格行后面的数字）
+                // 价格行模式：数字.数字 元/个
+                if (/^\d+(\.\d+)?\s+元/.test(line)) {
+                    
+                    // 查找数量行（价格行后面的数字）
+                    // 价格行模式：数字.数字 元/个
+                    if (/^\d+(\.\d+)?\s+元/.test(line)) {
+                        // 向后查找数量
+                        for (let j = i + 1; j < Math.min(i + 5, lines.length); j++) {
+                            const nextLine = lines[j].trim();
+                            // 数量是纯数字
+                            if (/^\d+$/.test(nextLine)) {
+                                currentProduct.quantity = parseInt(nextLine);
+                                
+                                // 确定最终的显示文本
+                                let displaySpec = currentProduct.spec;
+                                
+                                // 如果规格为空但有商品名，从商品名中提取信息
+                                if (!displaySpec && currentProduct.name) {
+                                    // 尝试从商品名中提取关键部分
+                                    const nameParts = currentProduct.name.split(' ');
+                                    if (nameParts.length > 1) {
+                                        // 跳过编码部分，取描述部分
+                                        displaySpec = nameParts.slice(1).join(' ').trim();
+                                    }
+                                }
+                                
+                                // 如果还是没有规格，使用商品名
+                                if (!displaySpec) {
+                                    displaySpec = currentProduct.name;
+                                }
+                                
+                                // 格式化规格（移除重复编码）
+                                displaySpec = formatProductSpec(displaySpec);
+                                
+                                // 保存商品信息
+                                if (displaySpec && currentProduct.quantity > 0) {
+                                    items.push({
+                                        spec: displaySpec,
+                                        quantity: currentProduct.quantity
+                                    });
+                                }
+                                
+                                // 跳过已处理的几行
+                                skipNextLines = j - i;
+                                break;
+                            }
+                        }
+                        
+                        // 重置商品状态
+                        currentProduct = null;
+                        inProductSection = false;
+                    }
+                }
+            }
+            
+            // 处理最后一个商品
+            if (currentProduct && currentProduct.spec && currentProduct.quantity) {
+                items.push({
+                    spec: formatProductSpec(currentProduct.spec),
+                    quantity: currentProduct.quantity
+                });
+            }
+            
+            // 构建结果文本
+            // 1. 添加订单基本信息
+            if (orderInfo.length > 0) {
+                result.push(...orderInfo);
+                result.push(''); // 空行分隔
+            }
+            
+            // 2. 添加商品清单
+            let totalQuantity = 0;
+            items.forEach(item => {
+                const displayText = `${item.spec} *${item.quantity}`;
+                result.push(displayText);
+                totalQuantity += item.quantity;
+            });
+            
+            // 3. 添加总数量统计
+            if (items.length > 0) {
+                result.push('');
+                result.push('s11'); // 固定显示 s11
+            }
+            
+            // 4. 添加保密发货选项（新增部分）
+            const secretShippingCheckbox = document.getElementById('secretShippingCheckbox');
+            if (secretShippingCheckbox && secretShippingCheckbox.checked) {
+                result.push('保密发货');
+            }
+            
+            // 显示结果
+            const outputText = result.join('\n');
+            document.getElementById('outputText').value = outputText;
+            
+            // 显示通知
+            if (items.length > 0) {
+                showNotification(`成功提取 ${items.length} 种商品，总计 ${totalQuantity} 件`, 'success');
+            } else {
+                showNotification('未找到商品信息，请检查格式', 'warning');
+            }
+        }
+        
+        // 格式化商品规格（移除重复编码）
+        function formatProductSpec(spec) {
+            if (!spec) return '';
+            
+            // 匹配商品编码模式
+            const codePattern = /^(FRRK-\d+[A-Z]?|K-\d+|PU-\d+)\s+/i;
+            const match = spec.match(codePattern);
+            
+            if (match) {
+                const code = match[1];
+                // 检查规格中是否重复包含该编码
+                const codeRegex = new RegExp(`^${code}\\s+${code}`, 'i');
+                if (codeRegex.test(spec)) {
+                    // 移除重复的编码
+                    return spec.replace(new RegExp(`^${code}\\s+`, 'i'), '');
+                }
+            }
+            
+            return spec;
+        }
+        
+        // 复制结果
+        function copyResult() {
+            const outputText = document.getElementById('outputText').value;
+            if (!outputText.trim()) {
+                showNotification('没有内容可复制', 'error');
+                return;
+            }
+            
+            navigator.clipboard.writeText(outputText)
+                .then(() => showNotification('结果已复制到剪贴板', 'success'))
+                .catch(err => {
+                    showNotification('复制失败，请手动选择复制', 'error');
+                });
+        }
+        
+        // 下载结果
+        function downloadResult() {
+            const outputText = document.getElementById('outputText').value;
+            if (!outputText.trim()) {
+                showNotification('没有内容可下载', 'error');
+                return;
+            }
+            
+            const blob = new Blob([outputText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const date = new Date().toISOString().slice(0, 10);
+            a.download = `订单商品清单_${date}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification('文件已开始下载', 'success');
+        }
+        
+        // ==================== 价格表格转换器功能 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('fileInput');
+            const processBtn = document.getElementById('processBtn');
+            const uploadArea = document.getElementById('uploadArea');
+            const resultArea = document.getElementById('resultArea');
+            const resultContainer = document.getElementById('resultContainer');
+            const resultCount = document.getElementById('resultCount');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            let jsonData = [];
+            
+            // 文件选择事件
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    processBtn.disabled = false;
+                }
+            });
+            
+            // 拖放功能
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length > 0) {
+                    fileInput.files = e.dataTransfer.files;
+                    processBtn.disabled = false;
+                }
+            });
+            
+            // 处理文件按钮点击事件
+            processBtn.addEventListener('click', function() {
+                if (fileInput.files.length === 0) {
+                    showError('请先选择一个文件');
+                    return;
+                }
+                
+                const file = fileInput.files[0];
+                
+                // 检查文件类型
+                if (!file.name.match(/\.(xlsx|xls)$/i)) {
+                    showError('请选择Excel文件（.xlsx或.xls格式）');
+                    return;
+                }
+                
+                // 显示加载动画
+                loading.style.display = 'block';
+                resultArea.style.display = 'none';
+                error.style.display = 'none';
+                
+                // 读取文件
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, {type: 'array'});
+                        
+                        // 假设数据在第一个工作表
+                        const firstSheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[firstSheetName];
+                        
+                        // 将工作表转换为JSON
+                        const rawData = XLSX.utils.sheet_to_json(worksheet, {header: 1});
+                        
+                        // 处理数据
+                        processExcelData(rawData);
+                        
+                        // 显示结果
+                        displayResults();
+                        
+                    } catch (err) {
+                        showError('处理文件时出错: ' + err.message);
+                    } finally {
+                        loading.style.display = 'none';
+                    }
+                };
+                
+                reader.onerror = function() {
+                    showError('读取文件失败');
+                    loading.style.display = 'none';
+                };
+                
+                reader.readAsArrayBuffer(file);
+            });
+            
+            // 下载按钮点击事件
+            downloadBtn.addEventListener('click', function() {
+                if (jsonData.length === 0) {
+                    showError('没有数据可下载');
+                    return;
+                }
+                
+                // 创建TXT文件内容
+                let txtContent = '';
+                jsonData.forEach(item => {
+                    txtContent += JSON.stringify(item) + ',\n';
+                });
+                
+                // 创建下载链接
+                const blob = new Blob([txtContent], {type: 'text/plain'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'price_data.txt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showNotification('文件已开始下载', 'success');
+            });
+            
+            // 处理Excel数据
+            function processExcelData(data) {
+                jsonData = [];
+                
+                if (data.length < 2) {
+                    showError('表格数据不足');
+                    return;
+                }
+                
+                // 获取表头（第一行）
+                const headers = data[0];
+                
+                // 从第二行开始处理数据
+                for (let i = 1; i < data.length; i++) {
+                    const row = data[i];
+                    
+                    // 检查是否有必要的数据
+                    if (!row[0] || row[0].toString().trim() === '') {
+                        continue;
+                    }
+                    
+                    // 创建JSON对象 - 统一使用没有空格的字段名
+                    const item = {
+                        "编号": row[0] ? row[0].toString().trim() : "",
+                        "三档价": row[1] ? formatNumber(row[1]) : "",
+                        "三档98折": row[2] ? formatNumber(row[2]) : "",
+                        "三档97折": row[3] ? formatNumber(row[3]) : "",
+                        "三档96折": row[4] ? formatNumber(row[4]) : "",
+                        "三档95折": row[5] ? formatNumber(row[5]) : "",  // 统一为没有空格
+                        "三档94折": row[6] ? formatNumber(row[6]) : "",  // 统一为没有空格
+                        "三档93折": row[7] ? formatNumber(row[7]) : "",  // 统一为没有空格
+                        "三档92折": row[8] ? formatNumber(row[8]) : "",  // 统一为没有空格
+                        "成本": row[9] ? formatNumber(row[9]) : ""
+                    };
+                    
+                    jsonData.push(item);
+                }
+                
+                if (jsonData.length === 0) {
+                    showError('未能从表格中提取到有效数据');
+                }
+            }
+            
+            // 格式化数字，保留两位小数
+            function formatNumber(value) {
+                if (typeof value === 'string' && value.startsWith('=')) {
+                    // 如果是公式，尝试计算
+                    try {
+                        // 简单提取公式中的数字进行计算
+                        const match = value.match(/=B\d+\*0\.(\d+)/);
+                        if (match) {
+                            const rowNum = value.match(/B(\d+)/)[1];
+                            // 这里需要基础价格数据，但我们没有上下文
+                            // 所以返回原始公式字符串
+                            return value;
+                        }
+                    } catch (e) {
+                        // 如果解析失败，返回原始值
+                    }
+                }
+                
+                // 如果是数字，格式化为两位小数
+                const num = parseFloat(value);
+                if (!isNaN(num)) {
+                    return num.toFixed(2);
+                }
+                
+                // 否则返回原始字符串
+                return value.toString();
+            }
+            
+            // 显示处理结果
+            function displayResults() {
+                if (jsonData.length === 0) {
+                    showError('没有找到可转换的数据');
+                    return;
+                }
+                
+                // 更新结果计数
+                resultCount.textContent = `${jsonData.length} 条记录`;
+                
+                // 构建显示内容
+                let displayContent = '';
+                jsonData.forEach(item => {
+                    displayContent += JSON.stringify(item) + ',\n';
+                });
+                
+                // 显示结果
+                resultContainer.textContent = displayContent;
+                resultArea.style.display = 'block';
+                
+                // 滚动到结果区域
+                resultArea.scrollIntoView({behavior: 'smooth'});
+                showNotification(`成功转换 ${jsonData.length} 条记录`, 'success');
+            }
+            
+            // 显示错误信息
+            function showError(message) {
+                errorMessage.textContent = message;
+                error.style.display = 'block';
+                resultArea.style.display = 'none';
+                loading.style.display = 'none';
+                
+                // 滚动到错误信息
+                error.scrollIntoView({behavior: 'smooth'});
+                showNotification(message, 'error');
+            }
+        });
+        
+        // ==================== 页面初始化 ====================
+        // 初始化设置
+        initSettings();
+        
+        // 初始化价格查询系统
+        initPriceSystem();
+        
+        // 初始化云存储
+        initCloudStorage();
+        
+        // 添加保密发货复选框的实时更新功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const secretShippingCheckbox = document.getElementById('secretShippingCheckbox');
+            if (secretShippingCheckbox) {
+                secretShippingCheckbox.addEventListener('change', function() {
+                    // 只有当已有结果时才重新处理
+                    const outputText = document.getElementById('outputText').value;
+                    if (outputText.trim() && outputText.includes('s11')) {
+                        // 从现有结果中移除或添加"保密发货"
+                        const lines = outputText.split('\n');
+                        const hasSecretShipping = lines.some(line => line === '保密发货');
+                        
+                        if (this.checked && !hasSecretShipping) {
+                            // 添加"保密发货"
+                            document.getElementById('outputText').value = outputText + '\n保密发货';
+                        } else if (!this.checked && hasSecretShipping) {
+                            // 移除"保密发货"
+                            const newLines = lines.filter(line => line !== '保密发货');
+                            document.getElementById('outputText').value = newLines.join('\n');
+                        }
+                    }
+                });
+            }
+        });
+        
+        // 添加键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+1,2,3 切换标签页
+            if (e.ctrlKey) {
+                if (e.key === '1') {
+                    e.preventDefault();
+                    document.querySelector('.tab[data-tab="price-system"]').click();
+                } else if (e.key === '2') {
+                    e.preventDefault();
+                    document.querySelector('.tab[data-tab="order-extractor"]').click();
+                } else if (e.key === '3') {
+                    e.preventDefault();
+                    document.querySelector('.tab[data-tab="price-converter"]').click();
+                }
+            }
+            
+            // 在订单提取工具中，Ctrl+Enter 处理订单
+            if (currentTab === 'order-extractor' && e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault();
+                processOrder();
+            }
+            
+            // 在价格查询系统中，Ctrl+F 聚焦搜索框
+            if (currentTab === 'price-system' && e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('search-input').focus();
+            }
+            
+            // Ctrl+, 打开设置
+            if (e.ctrlKey && e.key === ',') {
+                e.preventDefault();
+                showSettingsModal();
+            }
+        });
+        
+        // 页面加载完成显示通知
+        setTimeout(() => {
+            showNotification('FRRK综合管理系统已就绪！使用 Ctrl+1/2/3 快速切换功能，Ctrl+, 打开设置', 'success', 5000);
+        }, 1000);
+    </script>
+</body>
+</html>
